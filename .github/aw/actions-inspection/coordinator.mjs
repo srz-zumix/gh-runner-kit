@@ -12,6 +12,8 @@ const checks = ['reliability', 'performance', 'configuration'];
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const workflowFile = backend => `actions-inspection-${backend}.lock.yml`;
+const maxPollFailures = 5;
+class FatalPollError extends Error {}
 
 export async function api(route, method = 'GET', body) {
   const args = ['api', '--method', method, route];
@@ -180,27 +182,35 @@ export async function pair(directory, env, { now = new Date(), request = api, do
         if (!child.runId) {
           const listed = await allPages(`repos/${context.repository}/actions/workflows/${child.workflowId}/runs?event=workflow_dispatch&created=${encodeURIComponent(`>=${context.startedAt}`)}`, 'workflow_runs', request);
           const candidates = listed.filter(r => r.display_title === child.title);
-          if (candidates.length > 1) throw new Error('Ambiguous child dispatch correlation');
+          if (candidates.length > 1) throw new FatalPollError('Ambiguous child dispatch correlation');
           if (candidates.length) {
             const run = await request(`repos/${context.repository}/actions/runs/${candidates[0].id}`);
-            if (!childMatches(run, child, context)) throw new Error('Child provenance mismatch');
+            if (!childMatches(run, child, context)) throw new FatalPollError('Child provenance mismatch');
             child.runId = run.id;
             child.url = run.html_url;
           } else if (Date.now() - Date.parse(child.dispatchedAt) > 5 * 60_000) {
-            throw new Error('Child dispatch not observable within five minutes');
+            throw new FatalPollError('Child dispatch not observable within five minutes');
           }
         }
         if (child.runId) {
           const run = await request(`repos/${context.repository}/actions/runs/${child.runId}`);
-          if (!childMatches(run, child, context)) throw new Error('Child provenance changed');
+          if (!childMatches(run, child, context)) throw new FatalPollError('Child provenance changed');
           child.state = run.status === 'completed' ? 'completed' : 'running';
           child.conclusion = run.conclusion;
           child.startedAt = run.run_started_at;
           child.updatedAt = run.updated_at;
         }
+        child.pollFailures = 0;
       } catch (error) {
-        child.state = 'failed';
+        child.pollFailures = (child.pollFailures || 0) + 1;
         child.error = error.message;
+        if (error instanceof FatalPollError || child.pollFailures >= maxPollFailures) {
+          child.state = 'failed';
+          if (child.runId) {
+            try { await request(`repos/${context.repository}/actions/runs/${child.runId}/cancel`, 'POST'); }
+            catch (cancelError) { child.error += `; cancellation failed: ${cancelError.message}`; }
+          }
+        }
       }
     }
     await save();
