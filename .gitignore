@@ -36,3 +36,6 @@ go.work.sum
 
 # go.work paths
 go-gh-extension
+
+# 
+inspection-pair/

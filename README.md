@@ -133,11 +133,14 @@ unfinished children. Collection is bounded to 30 minutes per backend; agent
 analysis to 15 minutes and 50 AI Credits, with a separate 5-minute/50-credit
 threat-detection limit. Budget exhaustion is reported, not automatically
 re-dispatched. Agents receive aggregates and at most 20 evidence items per check.
-The reported model/available credits are recorded; native token/accounting details
-remain in each run's gh-aw artifacts. Missing usage is unavailable, not zero.
-The reported model may be `auto`, not a resolved model name; consult native
-execution logs when available. Default models may differ, so timings alone do
-not establish an optimization.
+Both backends request `auto` for analysis and threat detection, overriding gh-aw's
+model variables and its default `detection` selector. This aligns the requested
+selectors, not necessarily the models used: automatic selection and fallback can
+differ between stages or runs. Reports record the requested selector and available
+credits. Inspect each run's native gh-aw agent and detection usage artifacts for
+model names when available; names may reflect requests rather than verified
+responses. Missing usage is unavailable, not zero. Timings alone do not establish
+an optimization.
 
 Report mode has no issue/comment write permissions, including failure reporters.
 Issue publishing is a separate, serialized job that requires successful source,
