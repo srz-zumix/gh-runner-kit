@@ -9,6 +9,19 @@ const sha = 'a'.repeat(40);
 const defaults = { days: 7, daily_limit: 1000, checks: ['reliability', 'performance', 'configuration'], mode: 'report' };
 const context = { repository: 'example-owner/example-repository', sourceSha: sha, branch: 'main', settings: settings({}, defaults, new Date('2026-03-10T12:34:56Z')) };
 
+test('both compiled backends request auto for analysis and threat detection', async () => {
+  for (const backend of ['baseline', 'runner-kit']) {
+    const workflow = await readFile(new URL(`../../workflows/actions-inspection-${backend}.lock.yml`, import.meta.url), 'utf8');
+    for (const job of ['agent', 'detection']) {
+      const section = workflow.match(new RegExp(`^  ${job}:\\n[\\s\\S]*?(?=^  [A-Za-z0-9_-]+:\\n|(?![\\s\\S]))`, 'm'));
+      assert.ok(section, `${backend} ${job} job is missing`);
+      const modelLines = [...section[0].matchAll(/^ {10}COPILOT_MODEL:[ \t]*(.+)$/gm)];
+      assert.equal(modelLines.length, 1, `${backend} ${job} model setting`);
+      assert.match(modelLines[0][1].trim(), /^(?:auto|"auto"|'auto')$/, `${backend} ${job} must request auto`);
+    }
+  }
+});
+
 test('paired settings freeze a rolling window and canonical selected checks', () => {
   assert.equal(context.settings.since, '2026-03-03T12:34:56.000Z');
   assert.equal(context.settings.until, '2026-03-10T12:34:56.000Z');
@@ -154,7 +167,7 @@ test('paired orchestration discovers same-second dispatches, validates detection
           await writeFile(join(destination, 'report.md'), `# ${backend} facts\n`);
         } else {
           await writeFile(join(destination, 'analysis.md'), 'Observed configuration only.');
-          await writeFile(join(destination, 'execution.json'), JSON.stringify({ model: null, agentAic: 0, detectionAic: null }));
+          await writeFile(join(destination, 'execution.json'), JSON.stringify({ model: 'auto', agentAic: 0, detectionAic: null }));
         }
       };
       const run = pair(directory, env, { now, request, download, wait: async () => assert.fail('Completed same-second runs must not require polling') });
@@ -165,7 +178,9 @@ test('paired orchestration discovers same-second dispatches, validates detection
       assert.equal(new Set(dispatched.map(run => run.display_title)).size, 2);
       assert.equal(manifest.children[0].reportReady, true);
       assert.equal(Boolean(manifest.children[1].reportReady), !blocked);
-      assert.ok((await readFile(join(directory, 'baseline/report.md'), 'utf8')).includes('Observed configuration'));
+      const report = await readFile(join(directory, 'baseline/report.md'), 'utf8');
+      assert.ok(report.includes('Observed configuration'));
+      assert.match(report, /^- Requested model: auto$/m);
       assert.equal(downloaded.length, blocked ? 2 : 4);
       assert.ok(!routes.some(({ route }) => route.includes('/issues')));
       assert.ok((await readFile(env.GITHUB_STEP_SUMMARY, 'utf8')).includes('No automatic comparison'));

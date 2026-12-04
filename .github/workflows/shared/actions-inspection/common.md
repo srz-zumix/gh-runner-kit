@@ -4,6 +4,7 @@ import-schema:
     type: choice
     options: [baseline, runner-kit]
     required: true
+model: auto
 tools:
   bash: ["cat /tmp/gh-aw/agent/inspection/agent-input.json"]
 safe-outputs:

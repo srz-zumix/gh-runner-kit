@@ -243,7 +243,7 @@ export async function pair(directory, env, { now = new Date(), request = api, do
       const analysis = await boundedFile(join(base, 'analysis/analysis.md'), 48_000);
       const report = await boundedFile(join(base, 'report.md'), 40_000);
       const execution = await jsonFile(join(base, 'analysis/execution.json'), 8192);
-      await writeFile(join(base, 'report.md'), `${sanitize(report, context.repository)}\n\n## Agent interpretation\n\n${sanitize(analysis)}\n\n## Execution\n\n- Run: ${child.url}\n- Reported model: ${sanitize(String(execution.model || 'unavailable'))}\n- Agent AIC: ${execution.agentAic ?? 'unavailable'}\n- Detection AIC: ${execution.detectionAic ?? 'unavailable'}\n\nAI-generated interpretation; verify suggestions before acting. Native accounting may be incomplete.\n`);
+      await writeFile(join(base, 'report.md'), `${sanitize(report, context.repository)}\n\n## Agent interpretation\n\n${sanitize(analysis)}\n\n## Execution\n\n- Run: ${child.url}\n- Requested model: ${sanitize(String(execution.model || 'unavailable'))}\n- Agent AIC: ${execution.agentAic ?? 'unavailable'}\n- Detection AIC: ${execution.detectionAic ?? 'unavailable'}\n\nAI-generated interpretation; verify suggestions before acting. Native accounting may be incomplete.\n`);
       child.reportReady = true;
       child.execution = execution;
     } catch (error) {
@@ -334,7 +334,7 @@ export async function extractAnalysis(directory, env) {
   await writeFile(join(directory, 'execution.json'), `${JSON.stringify({
     model: env.GH_AW_ENGINE_MODEL || null,
     agentAic: number(env.GH_AW_AGENT_AIC), detectionAic: number(env.GH_AW_THREAT_DETECTION_AIC),
-    source: 'gh-aw safe-job runtime outputs', status: 'observed; final native accounting is available in the child run',
+    source: 'gh-aw safe-job runtime outputs', status: 'model is the requested selector; final native accounting is available in the child run',
   }, null, 2)}\n`);
 }
 

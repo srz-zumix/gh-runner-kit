@@ -89,12 +89,16 @@ Report mode never creates failure or detection issues either.
 
 Child artifacts: `inspection-report` (compact facts/Markdown),
 `inspection-evidence` (full deterministic results, definitions, and optimized
-snapshots), `inspection-analysis` (detection-gated interpretation and observed
-reported model/AIC). Retention is 30 days. Native gh-aw usage artifacts contain
-additional token/accounting data; missing usage is unavailable, not zero.
-The reported model may be `auto`; consult native logs for a resolved name when
-available. Different actual models or live observations invalidate simplistic
-performance conclusions.
+snapshots), `inspection-analysis` (detection-gated interpretation, requested
+model selector, and available AIC). Retention is 30 days.
+
+Both backends request `auto` for analysis and threat detection, overriding gh-aw's
+model variables and its default `detection` selector. Automatic selection and
+fallback can produce different models between stages or runs. Inspect each run's
+native gh-aw agent and detection usage artifacts for model names when available;
+names may reflect requests rather than verified responses. Missing usage is
+unavailable, not zero. Different actual models or live observations invalidate
+simplistic performance conclusions.
 
 Checks separate reliability observations from flaky-test hypotheses; performance
 wait includes dependencies/concurrency rather than pure runner queueing;
