@@ -3,9 +3,9 @@ package cmd
 import (
 	"fmt"
 
-	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
 	"github.com/srz-zumix/gh-runner-kit/internal/kitutil"
+	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/gh"
 	"github.com/srz-zumix/go-gh-extension/pkg/parser"
 	"github.com/srz-zumix/go-gh-extension/pkg/render"
@@ -15,7 +15,7 @@ func NewAvailableCmd() *cobra.Command {
 	var repoFlag, status string
 	var nameOnly bool
 	var fields []string
-	var exporter cmdutil.Exporter
+	var output render.RendererOptions
 
 	cmd := &cobra.Command{
 		Use:   "available",
@@ -57,7 +57,7 @@ are listed for a user-owned repository.`,
 			}
 			runners = kitutil.FilterByStatus(runners, status)
 
-			r := render.NewRenderer(exporter)
+			r := render.NewRenderer(output)
 			if nameOnly {
 				return r.RenderNames(runners)
 			}
@@ -70,7 +70,7 @@ are listed for a user-owned repository.`,
 	kitutil.AddStatusFlag(cmd, &status)
 	f.BoolVar(&nameOnly, "name-only", false, "Print only the runner names")
 	kitutil.AddFieldsFlag(cmd, &fields)
-	cmdutil.AddFormatFlags(cmd, &exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &output)
 
 	return cmd
 }

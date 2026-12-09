@@ -164,10 +164,20 @@ features itself. No runner-kit CLI command or dashboard configuration is changed
 
 ## Usage
 
+Use `--format markdown` (or `--format md`) to write GitHub-flavored Markdown
+instead of a terminal table on the commands that list it below. With
+`--name-only`, Markdown output is a bulleted list. `--jq` and `--template`
+require `--format json`.
+
+```sh
+gh runner-kit metrics report --section summary --section queue \
+  --format markdown > runner-report.md
+```
+
 ### List self-hosted runners available to a repository
 
 ```sh
-gh runner-kit available [--repo [HOST/]OWNER/REPO] [--status online|offline|active|idle] [--name-only] [--fields FIELD,...] [--format json] [--jq EXPRESSION] [--template TEMPLATE]
+gh runner-kit available [--repo [HOST/]OWNER/REPO] [--status online|offline|active|idle] [--name-only] [--fields FIELD,...] [--format json|markdown|md] [--jq EXPRESSION] [--template TEMPLATE]
 ```
 
 List every self-hosted runner a repository can schedule jobs on: the runners registered to the repository itself plus the organization runners belonging to each runner group that is visible to the repository.
@@ -181,7 +191,7 @@ Options:
 | Option | Default | Description |
 | --- | --- | --- |
 | `--fields` | `ID,NAME,OS,STATUS,BUSY,CORDONED,LABELS` | Table columns to display: `{BUSY\|CORDONED\|ID\|LABELS\|NAME\|OS\|STATUS}` |
-| `--format` | - | Output format: `{json}`. Table output is used when not specified |
+| `--format` | terminal table | `json`, `markdown` or `md` |
 | `-q`, `--jq` | - | Filter JSON output using a jq expression |
 | `--name-only` | `false` | Print only the runner names |
 | `-R`, `--repo` | current repository | Select a repository using the `[HOST/]OWNER/REPO` format |
@@ -242,7 +252,7 @@ Options:
 ### Create an organization runner group
 
 ```sh
-gh runner-kit group create <name> [--repo [HOST/]OWNER/REPO | --owner OWNER] [--visibility selected|all|private] [--allows-public-repositories] [--dryrun] [--format json] [--jq EXPRESSION] [--template TEMPLATE]
+gh runner-kit group create <name> [--repo [HOST/]OWNER/REPO | --owner OWNER] [--visibility selected|all|private] [--allows-public-repositories] [--dryrun] [--format json|markdown|md] [--jq EXPRESSION] [--template TEMPLATE]
 ```
 
 Create a runner group in an organization. The `<name>` argument is required.
@@ -257,7 +267,7 @@ Options:
 | --- | --- | --- |
 | `--allows-public-repositories` | `false` | Let public repositories use the runner group |
 | `-n`, `--dryrun` | `false` | Show what would be done without making any changes |
-| `--format` | - | Output format: `{json}`. Table output is used when not specified |
+| `--format` | terminal table | `json`, `markdown` or `md` |
 | `-q`, `--jq` | - | Filter JSON output using a jq expression |
 | `--owner` | current repository owner | Select an organization by owner name |
 | `-R`, `--repo` | current repository | Select a repository using the `[HOST/]OWNER/REPO` format |
@@ -319,10 +329,10 @@ Options:
 
 ```sh
 gh runner-kit hosted list [--repo [HOST/]OWNER/REPO] [--owner OWNER] \
-  [--exclude-inherited] [--name-only] [--fields FIELD,...] [--format json] \
-  [--jq EXPRESSION] [--template TEMPLATE]
+  [--exclude-inherited] [--name-only] [--fields FIELD,...] \
+  [--format json|markdown|md] [--jq EXPRESSION] [--template TEMPLATE]
 gh runner-kit hosted list --enterprise [HOST/]ENTERPRISE \
-  [--name-only] [--fields FIELD,...] [--format json] \
+  [--name-only] [--fields FIELD,...] [--format json|markdown|md] \
   [--jq EXPRESSION] [--template TEMPLATE]
 ```
 
@@ -351,7 +361,7 @@ Options:
 | `--enterprise` | - | Select an enterprise using `[HOST/]ENTERPRISE`; mutually exclusive with `--owner` and `--repo` |
 | `--exclude-inherited` | `false` | Do not list the pools of runner groups inherited from the enterprise; mutually exclusive with `--enterprise` |
 | `--fields` | `ID,NAME,PLATFORM,STATUS,GROUP,MAXIMUM_RUNNERS,PUBLIC_IP_ENABLED` | Table columns to display: `{GROUP\|ID\|MAXIMUM_RUNNERS\|NAME\|PLATFORM\|PUBLIC_IP_ENABLED\|STATUS}` |
-| `--format` | - | Output format: `{json}`. Table output is used when not specified |
+| `--format` | terminal table | `json`, `markdown` or `md` |
 | `-q`, `--jq` | - | Filter JSON output using a jq expression |
 | `--name-only` | `false` | Print only the runner names |
 | `--owner` | current repository owner | Select an organization by owner name |
@@ -361,7 +371,7 @@ Options:
 ### List organization runner groups
 
 ```sh
-gh runner-kit group list [--repo [HOST/]OWNER/REPO | --owner OWNER] [--name-only] [--fields FIELD,...] [--format json] [--jq EXPRESSION] [--template TEMPLATE]
+gh runner-kit group list [--repo [HOST/]OWNER/REPO | --owner OWNER] [--name-only] [--fields FIELD,...] [--format json|markdown|md] [--jq EXPRESSION] [--template TEMPLATE]
 ```
 
 List the runner groups configured in an organization.
@@ -373,7 +383,7 @@ Options:
 | Option | Default | Description |
 | --- | --- | --- |
 | `--fields` | `ID,NAME,VISIBILITY,DEFAULT,INHERITED` | Table columns to display: `{DEFAULT\|ID\|INHERITED\|NAME\|PUBLIC_REPOSITORIES\|RESTRICTED_TO_WORKFLOWS\|VISIBILITY}` |
-| `--format` | - | Output format: `{json}`. Table output is used when not specified |
+| `--format` | terminal table | `json`, `markdown` or `md` |
 | `-q`, `--jq` | - | Filter JSON output using a jq expression |
 | `--name-only` | `false` | Print only the runner group names |
 | `--owner` | current repository owner | Select an organization by owner name |
@@ -383,8 +393,8 @@ Options:
 ### List self-hosted runners
 
 ```sh
-gh runner-kit list [--repo [HOST/]OWNER/REPO | --owner OWNER] [--type org|repo] [--exclude-inherited] [--status online|offline|active|idle] [--name-only] [--fields FIELD,...] [--format json] [--jq EXPRESSION] [--template TEMPLATE]
-gh runner-kit list --enterprise [HOST/]ENTERPRISE [--status online|offline|active|idle] [--name-only] [--fields FIELD,...] [--format json] [--jq EXPRESSION] [--template TEMPLATE]
+gh runner-kit list [--repo [HOST/]OWNER/REPO | --owner OWNER] [--type org|repo] [--exclude-inherited] [--status online|offline|active|idle] [--name-only] [--fields FIELD,...] [--format json|markdown|md] [--jq EXPRESSION] [--template TEMPLATE]
+gh runner-kit list --enterprise [HOST/]ENTERPRISE [--status online|offline|active|idle] [--name-only] [--fields FIELD,...] [--format json|markdown|md] [--jq EXPRESSION] [--template TEMPLATE]
 ```
 
 List self-hosted runners, including their cordon status.
@@ -413,7 +423,7 @@ Options:
 | `--enterprise` | - | Select an enterprise using `[HOST/]ENTERPRISE`; mutually exclusive with `--owner`, `--repo` and `--type` |
 | `--exclude-inherited` | `false` | Do not list the runners of runner groups inherited from the enterprise; mutually exclusive with `--enterprise` |
 | `--fields` | `ID,NAME,OS,STATUS,BUSY,CORDONED,LABELS` | Table columns to display: `{BUSY\|CORDONED\|ID\|LABELS\|NAME\|OS\|STATUS}` |
-| `--format` | - | Output format: `{json}`. Table output is used when not specified |
+| `--format` | terminal table | `json`, `markdown` or `md` |
 | `-q`, `--jq` | - | Filter JSON output using a jq expression |
 | `--name-only` | `false` | Print only the runner names |
 | `--owner` | current repository owner | Select an organization by owner name (for organization-level runners) |
@@ -427,7 +437,7 @@ Options:
 ```sh
 gh runner-kit billing usage [--repo [HOST/]OWNER/REPO | --owner OWNER | --user USER | --enterprise [HOST/]ENTERPRISE] \
   [--year YYYY] [--month M] [--day D] [--hour H] [--cost-center ID] [--product PRODUCT] \
-  [--group-by date|org|product|repo|sku] [--format json] [--jq EXPRESSION] [--template TEMPLATE]
+  [--group-by date|org|product|repo|sku] [--format json|markdown|md] [--jq EXPRESSION] [--template TEMPLATE]
 ```
 
 List the lines of the billing usage report: the date, product, SKU, quantity, unit,
@@ -455,7 +465,7 @@ Options:
 | `--cost-center` | - | Report a single cost center by ID (enterprise only) |
 | `--day` | whole month | Report a single day, 1-31 |
 | `--enterprise` | - | Select an enterprise using `[HOST/]ENTERPRISE`; mutually exclusive with `--owner`, `--user` and `--repo` |
-| `--format` | - | Output format: `{json}`. Table output is used when not specified |
+| `--format` | terminal table | `json`, `markdown` or `md` |
 | `--group-by` | - | Sum the usage lines by `{date\|org\|product\|repo\|sku}` instead of listing them |
 | `--hour` | whole day | Report a single hour, 0-23 (organization and user only) |
 | `-q`, `--jq` | - | Filter JSON output using a jq expression |
@@ -470,7 +480,7 @@ Options:
 ### List the repositories that can use an organization runner group
 
 ```sh
-gh runner-kit group repos <group> [--repo [HOST/]OWNER/REPO | --owner OWNER] [--name-only] [--format json] [--jq EXPRESSION] [--template TEMPLATE]
+gh runner-kit group repos <group> [--repo [HOST/]OWNER/REPO | --owner OWNER] [--name-only] [--format json|markdown|md] [--jq EXPRESSION] [--template TEMPLATE]
 ```
 
 List the repositories that have access to an organization runner group. The `<group>` argument is required and selects the runner group by name or by ID.
@@ -481,7 +491,7 @@ Options:
 
 | Option | Default | Description |
 | --- | --- | --- |
-| `--format` | - | Output format: `{json}`. Table output is used when not specified |
+| `--format` | terminal table | `json`, `markdown` or `md` |
 | `-q`, `--jq` | - | Filter JSON output using a jq expression |
 | `--name-only` | `false` | Print only the repository names |
 | `--owner` | current repository owner | Select an organization by owner name |
@@ -491,7 +501,7 @@ Options:
 ### List the self-hosted runners of an organization runner group
 
 ```sh
-gh runner-kit group runner list <group> [--repo [HOST/]OWNER/REPO | --owner OWNER] [--status online|offline|active|idle] [--name-only] [--fields FIELD,...] [--format json] [--jq EXPRESSION] [--template TEMPLATE]
+gh runner-kit group runner list <group> [--repo [HOST/]OWNER/REPO | --owner OWNER] [--status online|offline|active|idle] [--name-only] [--fields FIELD,...] [--format json|markdown|md] [--jq EXPRESSION] [--template TEMPLATE]
 ```
 
 List the self-hosted runners belonging to an organization runner group. The `<group>` argument is required and selects the runner group by name or by ID.
@@ -505,7 +515,7 @@ Options:
 | Option | Default | Description |
 | --- | --- | --- |
 | `--fields` | `ID,NAME,OS,STATUS,BUSY,CORDONED,LABELS` | Table columns to display: `{BUSY\|CORDONED\|ID\|LABELS\|NAME\|OS\|STATUS}` |
-| `--format` | - | Output format: `{json}`. Table output is used when not specified |
+| `--format` | terminal table | `json`, `markdown` or `md` |
 | `-q`, `--jq` | - | Filter JSON output using a jq expression |
 | `--name-only` | `false` | Print only the runner names |
 | `--owner` | current repository owner | Select an organization by owner name |
@@ -534,7 +544,7 @@ Options:
 ### Show when every job and step of a workflow run ran
 
 ```sh
-gh runner-kit job timeline <RUN> [--repo [HOST/]OWNER/REPO] [--attempt N] [--job PATTERN]... [--show-waiting=false] [--no-cache] [--refresh] [--input FILE] [--format json|mermaid|table] [--jq EXPRESSION] [--template TEMPLATE]
+gh runner-kit job timeline <RUN> [--repo [HOST/]OWNER/REPO] [--attempt N] [--job PATTERN]... [--show-waiting=false] [--no-cache] [--refresh] [--input FILE] [--format json|mermaid|table|markdown|md] [--jq EXPRESSION] [--template TEMPLATE]
 ```
 
 Show when every job and step of one workflow run attempt ran, on a time axis
@@ -565,7 +575,7 @@ Options:
 | Option | Default | Description |
 | --- | --- | --- |
 | `--attempt` | latest attempt | Show this attempt of the run instead of the latest one. Must agree with the attempt in a `<RUN>` URL |
-| `--format` | `table` | Output format: `{json\|mermaid\|table}` |
+| `--format` | `table` | `json`, `mermaid`, `table`, `markdown` or `md` |
 | `--input` | none | Read a metrics snapshot without API requests; `-` reads stdin |
 | `-q`, `--jq` | - | Filter JSON output using a jq expression. Requires `--format json` |
 | `--job` | all jobs | Keep only the jobs whose name matches this pattern, which accepts a `*` wildcard (repeatable) |
@@ -578,7 +588,7 @@ Options:
 ### Recommend how many runners each runs-on label set needs
 
 ```sh
-gh runner-kit metrics capacity [--repo [HOST/]OWNER/REPO | --owner OWNER] [--type org|repo] [--target-wait DURATION] [--target-utilization RATIO] [--days N | --since TIME] [--until TIME] [--all-repos] [--include-repo PATTERN]... [--exclude-repo PATTERN]... [--branch BRANCH] [--event EVENT] [--workflow FILE] [--max-runs N] [--concurrency N] [--no-cache] [--refresh] [--input FILE] [--format json] [--jq EXPRESSION] [--template TEMPLATE]
+gh runner-kit metrics capacity [--repo [HOST/]OWNER/REPO | --owner OWNER] [--type org|repo] [--target-wait DURATION] [--target-utilization RATIO] [--days N | --since TIME] [--until TIME] [--all-repos] [--include-repo PATTERN]... [--exclude-repo PATTERN]... [--branch BRANCH] [--event EVENT] [--workflow FILE] [--max-runs N] [--concurrency N] [--no-cache] [--refresh] [--input FILE] [--format json|markdown|md] [--jq EXPRESSION] [--template TEMPLATE]
 ```
 
 Size every `runs-on` label set against a target queue time.
@@ -599,7 +609,7 @@ Options:
 | `--days` | `7` | Aggregate over N days ending at `--until` (now by default). Mutually exclusive with `--since` |
 | `--event` | all events | Keep only the workflow runs triggered by this event |
 | `--exclude-repo` | none | Drop the repositories matching this pattern, such as `octo/*` or `[HOST/]OWNER/REPO` (repeatable) |
-| `--format` | - | Output format: `{json}`. Table output is used when not specified |
+| `--format` | terminal table | `json`, `markdown` or `md` |
 | `--include-repo` | all repositories | Keep only the repositories matching this pattern, such as `octo/*`, `owner/repo` or `[HOST/]OWNER/REPO` (repeatable) |
 | `--input` | - | Read a snapshot `metrics collect` wrote instead of collecting from the API, `-` for stdin. Mutually exclusive with every collection flag |
 | `-q`, `--jq` | - | Filter JSON output using a jq expression |
@@ -721,7 +731,7 @@ Options:
 ### Show how many jobs ran at the same time over the window
 
 ```sh
-gh runner-kit metrics concurrency [--repo [HOST/]OWNER/REPO | --owner OWNER] [--type org|repo] [--bucket DURATION] [--time-zone IANA_ZONE] [--label LABEL]... [--days N | --since TIME] [--until TIME] [--all-repos] [--include-repo PATTERN]... [--exclude-repo PATTERN]... [--branch BRANCH] [--event EVENT] [--workflow FILE] [--max-runs N] [--concurrency N] [--no-cache] [--refresh] [--input FILE] [--format json] [--jq EXPRESSION] [--template TEMPLATE]
+gh runner-kit metrics concurrency [--repo [HOST/]OWNER/REPO | --owner OWNER] [--type org|repo] [--bucket DURATION] [--time-zone IANA_ZONE] [--label LABEL]... [--days N | --since TIME] [--until TIME] [--all-repos] [--include-repo PATTERN]... [--exclude-repo PATTERN]... [--branch BRANCH] [--event EVENT] [--workflow FILE] [--max-runs N] [--concurrency N] [--no-cache] [--refresh] [--input FILE] [--format json|markdown|md] [--jq EXPRESSION] [--template TEMPLATE]
 ```
 
 Reconstruct the number of jobs that occupied a runner at the same time from their start and completion timestamps, one time bucket at a time.
@@ -751,7 +761,7 @@ Options:
 | `--days` | `7` | Aggregate over N days ending at `--until` (now by default). Mutually exclusive with `--since` |
 | `--event` | all events | Keep only the workflow runs triggered by this event |
 | `--exclude-repo` | none | Drop the repositories matching this pattern, such as `octo/*` or `[HOST/]OWNER/REPO` (repeatable) |
-| `--format` | - | Output format: `{json}`. Table output is used when not specified |
+| `--format` | terminal table | `json`, `markdown` or `md` |
 | `--include-repo` | all repositories | Keep only the repositories matching this pattern, such as `octo/*`, `owner/repo` or `[HOST/]OWNER/REPO` (repeatable) |
 | `--input` | - | Read a snapshot `metrics collect` wrote instead of collecting from the API, `-` for stdin. Mutually exclusive with every collection flag |
 | `-q`, `--jq` | - | Filter JSON output using a jq expression |
@@ -771,7 +781,7 @@ Options:
 ### Report the billable time GitHub-hosted runners consumed
 
 ```sh
-gh runner-kit metrics cost [--repo [HOST/]OWNER/REPO | --owner OWNER] [--type org|repo] [--rate KEY=PRICE]... [--days N | --since TIME] [--until TIME] [--all-repos] [--include-repo PATTERN]... [--exclude-repo PATTERN]... [--branch BRANCH] [--event EVENT] [--workflow FILE] [--max-runs N] [--concurrency N] [--no-cache] [--refresh] [--input FILE] [--format json] [--jq EXPRESSION] [--template TEMPLATE]
+gh runner-kit metrics cost [--repo [HOST/]OWNER/REPO | --owner OWNER] [--type org|repo] [--rate KEY=PRICE]... [--days N | --since TIME] [--until TIME] [--all-repos] [--include-repo PATTERN]... [--exclude-repo PATTERN]... [--branch BRANCH] [--event EVENT] [--workflow FILE] [--max-runs N] [--concurrency N] [--no-cache] [--refresh] [--input FILE] [--format json|markdown|md] [--jq EXPRESSION] [--template TEMPLATE]
 ```
 
 Estimate GitHub-hosted execution costs by billing SKU and machine specification.
@@ -796,7 +806,7 @@ Options:
 | `--days` | `7` | Aggregate over N days ending at `--until` (now by default). Mutually exclusive with `--since` |
 | `--event` | all events | Keep only the workflow runs triggered by this event |
 | `--exclude-repo` | none | Drop the repositories matching this pattern, such as `octo/*` or `[HOST/]OWNER/REPO` (repeatable) |
-| `--format` | - | Output format: `{json}`. Table output is used when not specified |
+| `--format` | terminal table | `json`, `markdown` or `md` |
 | `--include-repo` | all repositories | Keep only the repositories matching this pattern, such as `octo/*`, `owner/repo` or `[HOST/]OWNER/REPO` (repeatable) |
 | `--input` | - | Read a snapshot `metrics collect` wrote instead of collecting from the API, `-` for stdin. Mutually exclusive with every collection flag |
 | `-q`, `--jq` | - | Filter JSON output using a jq expression |
@@ -857,7 +867,7 @@ Options:
 ### Summarize the collected workflow activity by repository
 
 ```sh
-gh runner-kit metrics repository [--repo [HOST/]OWNER/REPO | --owner OWNER] [--type org|repo] [--days N | --since TIME] [--until TIME] [--all-repos] [--include-repo PATTERN]... [--exclude-repo PATTERN]... [--branch BRANCH] [--event EVENT] [--workflow FILE] [--max-runs N] [--concurrency N] [--no-cache] [--refresh] [--input FILE] [--format json] [--jq EXPRESSION] [--template TEMPLATE]
+gh runner-kit metrics repository [--repo [HOST/]OWNER/REPO | --owner OWNER] [--type org|repo] [--days N | --since TIME] [--until TIME] [--all-repos] [--include-repo PATTERN]... [--exclude-repo PATTERN]... [--branch BRANCH] [--event EVENT] [--workflow FILE] [--max-runs N] [--concurrency N] [--no-cache] [--refresh] [--input FILE] [--format json|markdown|md] [--jq EXPRESSION] [--template TEMPLATE]
 ```
 
 Roll up the workflow rows to the repository level so that a single repository can be compared against the others in an organization-wide report. The totals are built from the normalized job records, so counts stay consistent with the per-workflow view. Percentiles like `WAIT P50` are not exposed at the repository level because they cannot be safely reconstructed from per-workflow data; only raw additive counts and derived rates are shown.
@@ -876,7 +886,7 @@ Options:
 | `--days` | `7` | Aggregate over N days ending at `--until` (now by default). Mutually exclusive with `--since` |
 | `--event` | all events | Keep only the workflow runs triggered by this event |
 | `--exclude-repo` | none | Drop the repositories matching this pattern, such as `octo/*` or `[HOST/]OWNER/REPO` (repeatable) |
-| `--format` | - | Output format: `{json}`. Table output is used when not specified |
+| `--format` | terminal table | `json`, `markdown` or `md` |
 | `--include-repo` | all repositories | Keep only the repositories matching this pattern, such as `octo/*`, `owner/repo` or `[HOST/]OWNER/REPO` (repeatable) |
 | `--input` | - | Read a snapshot `metrics collect` wrote instead of collecting from the API, `-` for stdin. Mutually exclusive with every collection flag |
 | `-q`, `--jq` | - | Filter JSON output using a jq expression |
@@ -894,7 +904,7 @@ Options:
 ### List the jobs behind the metrics
 
 ```sh
-gh runner-kit metrics jobs [--repo [HOST/]OWNER/REPO | --owner OWNER] [--type org|repo] [--label LABEL]... [--runner PATTERN]... [--exclude-runner PATTERN]... [--kind all|self-hosted|github-hosted] [--limit N] [--days N | --since TIME] [--until TIME] [--all-repos] [--include-repo PATTERN]... [--exclude-repo PATTERN]... [--branch BRANCH] [--event EVENT] [--workflow FILE] [--max-runs N] [--concurrency N] [--no-cache] [--refresh] [--input FILE] [--format json|ndjson|table] [--jq EXPRESSION] [--template TEMPLATE]
+gh runner-kit metrics jobs [--repo [HOST/]OWNER/REPO | --owner OWNER] [--type org|repo] [--label LABEL]... [--runner PATTERN]... [--exclude-runner PATTERN]... [--kind all|self-hosted|github-hosted] [--limit N] [--days N | --since TIME] [--until TIME] [--all-repos] [--include-repo PATTERN]... [--exclude-repo PATTERN]... [--branch BRANCH] [--event EVENT] [--workflow FILE] [--max-runs N] [--concurrency N] [--no-cache] [--refresh] [--input FILE] [--format json|ndjson|table|markdown|md] [--jq EXPRESSION] [--template TEMPLATE]
 ```
 
 List every job the metrics were aggregated from, one row each, so a downstream tool can group them on an axis this extension does not report, such as the busy timeline of a single runner.
@@ -929,7 +939,7 @@ Options:
 | `--event` | all events | Keep only the workflow runs triggered by this event |
 | `--exclude-repo` | none | Drop the repositories matching this pattern, such as `octo/*` or `[HOST/]OWNER/REPO` (repeatable) |
 | `--exclude-runner` | - | Drop the jobs that ran on this runner name, which accepts a `*` wildcard. Repeatable, and it wins over `--runner` |
-| `--format` | `json` | Output format: `{json\|ndjson\|table}` |
+| `--format` | `json` | `json`, `ndjson`, `table`, `markdown` or `md` |
 | `--include-repo` | all repositories | Keep only the repositories matching this pattern, such as `octo/*`, `owner/repo` or `[HOST/]OWNER/REPO` (repeatable) |
 | `--input` | - | Read a snapshot `metrics collect` wrote instead of collecting from the API, `-` for stdin. Mutually exclusive with every collection flag |
 | `-q`, `--jq` | - | Filter JSON output using a jq expression. Requires an explicit `--format json` |
@@ -951,7 +961,7 @@ Options:
 ### Compare the demand for each label against the runners that carry it
 
 ```sh
-gh runner-kit metrics label [--repo [HOST/]OWNER/REPO | --owner OWNER] [--type org|repo] [--include-unused] [--days N | --since TIME] [--until TIME] [--all-repos] [--include-repo PATTERN]... [--exclude-repo PATTERN]... [--branch BRANCH] [--event EVENT] [--workflow FILE] [--max-runs N] [--concurrency N] [--no-cache] [--refresh] [--input FILE] [--format json] [--jq EXPRESSION] [--template TEMPLATE]
+gh runner-kit metrics label [--repo [HOST/]OWNER/REPO | --owner OWNER] [--type org|repo] [--include-unused] [--days N | --since TIME] [--until TIME] [--all-repos] [--include-repo PATTERN]... [--exclude-repo PATTERN]... [--branch BRANCH] [--event EVENT] [--workflow FILE] [--max-runs N] [--concurrency N] [--no-cache] [--refresh] [--input FILE] [--format json|markdown|md] [--jq EXPRESSION] [--template TEMPLATE]
 ```
 
 Match the labels the jobs requested against the labels the registered runners carry, one label at a time.
@@ -972,7 +982,7 @@ Options:
 | `--days` | `7` | Aggregate over N days ending at `--until` (now by default). Mutually exclusive with `--since` |
 | `--event` | all events | Keep only the workflow runs triggered by this event |
 | `--exclude-repo` | none | Drop the repositories matching this pattern, such as `octo/*` or `[HOST/]OWNER/REPO` (repeatable) |
-| `--format` | - | Output format: `{json}`. Table output is used when not specified |
+| `--format` | terminal table | `json`, `markdown` or `md` |
 | `--include-repo` | all repositories | Keep only the repositories matching this pattern, such as `octo/*`, `owner/repo` or `[HOST/]OWNER/REPO` (repeatable) |
 | `--include-unused` | `false` | List the labels no job requested in the window |
 | `--input` | - | Read a snapshot `metrics collect` wrote instead of collecting from the API, `-` for stdin. Mutually exclusive with every collection flag |
@@ -991,7 +1001,7 @@ Options:
 ### Show how long each runs-on label set waited
 
 ```sh
-gh runner-kit metrics queue [--repo [HOST/]OWNER/REPO | --owner OWNER] [--type org|repo] [--days N | --since TIME] [--until TIME] [--all-repos] [--include-repo PATTERN]... [--exclude-repo PATTERN]... [--branch BRANCH] [--event EVENT] [--workflow FILE] [--max-runs N] [--concurrency N] [--no-cache] [--refresh] [--input FILE] [--format json] [--jq EXPRESSION] [--template TEMPLATE]
+gh runner-kit metrics queue [--repo [HOST/]OWNER/REPO | --owner OWNER] [--type org|repo] [--days N | --since TIME] [--until TIME] [--all-repos] [--include-repo PATTERN]... [--exclude-repo PATTERN]... [--branch BRANCH] [--event EVENT] [--workflow FILE] [--max-runs N] [--concurrency N] [--no-cache] [--refresh] [--input FILE] [--format json|markdown|md] [--jq EXPRESSION] [--template TEMPLATE]
 ```
 
 Group the jobs by the `runs-on` label set they requested and report how long each set waited for a runner.
@@ -1010,7 +1020,7 @@ Options:
 | `--days` | `7` | Aggregate over N days ending at `--until` (now by default). Mutually exclusive with `--since` |
 | `--event` | all events | Keep only the workflow runs triggered by this event |
 | `--exclude-repo` | none | Drop the repositories matching this pattern, such as `octo/*` or `[HOST/]OWNER/REPO` (repeatable) |
-| `--format` | - | Output format: `{json}`. Table output is used when not specified |
+| `--format` | terminal table | `json`, `markdown` or `md` |
 | `--include-repo` | all repositories | Keep only the repositories matching this pattern, such as `octo/*`, `owner/repo` or `[HOST/]OWNER/REPO` (repeatable) |
 | `--input` | - | Read a snapshot `metrics collect` wrote instead of collecting from the API, `-` for stdin. Mutually exclusive with every collection flag |
 | `-q`, `--jq` | - | Filter JSON output using a jq expression |
@@ -1028,10 +1038,13 @@ Options:
 ### Print several metrics reports from one collection
 
 ```sh
-gh runner-kit metrics report [--repo [HOST/]OWNER/REPO | --owner OWNER] [--type org|repo] [--section SECTION]... [--group-by name|label|group] [--bucket DURATION] [--time-zone IANA_ZONE] [--label LABEL]... [--self-hosted-only] [--include-unused] [--target-wait DURATION] [--target-utilization RATIO] [--rate KEY=PRICE]... [--days N | --since TIME] [--until TIME] [--all-repos] [--include-repo PATTERN]... [--exclude-repo PATTERN]... [--branch BRANCH] [--event EVENT] [--workflow FILE] [--max-runs N] [--concurrency N] [--no-cache] [--refresh] [--input FILE] [--format json] [--jq EXPRESSION] [--template TEMPLATE]
+gh runner-kit metrics report [--repo [HOST/]OWNER/REPO | --owner OWNER] [--type org|repo] [--section SECTION]... [--group-by name|label|group] [--bucket DURATION] [--time-zone IANA_ZONE] [--label LABEL]... [--self-hosted-only] [--include-unused] [--target-wait DURATION] [--target-utilization RATIO] [--rate KEY=PRICE]... [--days N | --since TIME] [--until TIME] [--all-repos] [--include-repo PATTERN]... [--exclude-repo PATTERN]... [--branch BRANCH] [--event EVENT] [--workflow FILE] [--max-runs N] [--concurrency N] [--no-cache] [--refresh] [--input FILE] [--format json|markdown|md] [--jq EXPRESSION] [--template TEMPLATE]
 ```
 
 Collect the fleet once and print several of the other metrics reports from it, which is cheaper than running each of them on its own when API rate limits are a concern.
+
+`--format markdown` writes each section under its own Markdown heading and
+includes the same coverage footer as terminal output.
 
 Pass `--section` one or more times to pick which reports to print, or leave it unset to get every section except `cost`, which needs one extra billable-usage request per run. Accepted sections: `summary`, `runner`, `queue`, `concurrency`, `label`, `workflow`, `repository`, `capacity`, `cost`.
 
@@ -1055,7 +1068,7 @@ Options:
 | `--days` | `7` | Aggregate over N days ending at `--until` (now by default). Mutually exclusive with `--since` |
 | `--event` | all events | Keep only the workflow runs triggered by this event |
 | `--exclude-repo` | none | Drop the repositories matching this pattern, such as `octo/*` or `[HOST/]OWNER/REPO` (repeatable) |
-| `--format` | - | Output format: `{json}`. Table output is used when not specified |
+| `--format` | terminal table | `json`, `markdown` or `md` |
 | `--group-by` | `name` | Aggregate the runner section by this key: `{name\|label\|group}` |
 | `--include-repo` | all repositories | Keep only the repositories matching this pattern, such as `octo/*`, `owner/repo` or `[HOST/]OWNER/REPO` (repeatable) |
 | `--include-unused` | `false` | List the label section's labels no job requested in the window |
@@ -1082,7 +1095,7 @@ Options:
 ### Show per runner activity
 
 ```sh
-gh runner-kit metrics runner [--repo [HOST/]OWNER/REPO | --owner OWNER] [--type org|repo] [--group-by name|label|group] [--days N | --since TIME] [--until TIME] [--all-repos] [--include-repo PATTERN]... [--exclude-repo PATTERN]... [--branch BRANCH] [--event EVENT] [--workflow FILE] [--max-runs N] [--concurrency N] [--no-cache] [--refresh] [--input FILE] [--format json] [--jq EXPRESSION] [--template TEMPLATE]
+gh runner-kit metrics runner [--repo [HOST/]OWNER/REPO | --owner OWNER] [--type org|repo] [--group-by name|label|group] [--days N | --since TIME] [--until TIME] [--all-repos] [--include-repo PATTERN]... [--exclude-repo PATTERN]... [--branch BRANCH] [--event EVENT] [--workflow FILE] [--max-runs N] [--concurrency N] [--no-cache] [--refresh] [--input FILE] [--format json|markdown|md] [--jq EXPRESSION] [--template TEMPLATE]
 ```
 
 Break the fleet activity down per runner, per `runs-on` label set or per runner group.
@@ -1101,7 +1114,7 @@ Options:
 | `--days` | `7` | Aggregate over N days ending at `--until` (now by default). Mutually exclusive with `--since` |
 | `--event` | all events | Keep only the workflow runs triggered by this event |
 | `--exclude-repo` | none | Drop the repositories matching this pattern, such as `octo/*` or `[HOST/]OWNER/REPO` (repeatable) |
-| `--format` | - | Output format: `{json}`. Table output is used when not specified |
+| `--format` | terminal table | `json`, `markdown` or `md` |
 | `--group-by` | `name` | Aggregate the jobs by this key: `{name\|label\|group}` |
 | `--include-repo` | all repositories | Keep only the repositories matching this pattern, such as `octo/*`, `owner/repo` or `[HOST/]OWNER/REPO` (repeatable) |
 | `-q`, `--jq` | - | Filter JSON output using a jq expression |
@@ -1119,7 +1132,7 @@ Options:
 ### List workflow runs behind the metrics
 
 ```sh
-gh runner-kit metrics runs [--repo [HOST/]OWNER/REPO | --owner OWNER] [--type org|repo] [--days N | --since TIME] [--until TIME] [--all-repos] [--include-repo PATTERN]... [--exclude-repo PATTERN]... [--branch BRANCH] [--event EVENT] [--workflow FILE] [--max-runs N] [--concurrency N] [--no-cache] [--refresh] [--input FILE] [--format json|ndjson|table] [--jq EXPRESSION] [--template TEMPLATE]
+gh runner-kit metrics runs [--repo [HOST/]OWNER/REPO | --owner OWNER] [--type org|repo] [--days N | --since TIME] [--until TIME] [--all-repos] [--include-repo PATTERN]... [--exclude-repo PATTERN]... [--branch BRANCH] [--event EVENT] [--workflow FILE] [--max-runs N] [--concurrency N] [--no-cache] [--refresh] [--input FILE] [--format json|ndjson|table|markdown|md] [--jq EXPRESSION] [--template TEMPLATE]
 ```
 
 List every workflow run returned by the collection, one row each. The command uses
@@ -1141,7 +1154,7 @@ Options:
 | `--days` | `7` | Aggregate over N days ending at `--until` (now by default). Mutually exclusive with `--since` |
 | `--event` | all events | Keep only the workflow runs triggered by this event |
 | `--exclude-repo` | none | Drop the repositories matching this pattern, such as `octo/*` or `[HOST/]OWNER/REPO` (repeatable) |
-| `--format` | `json` | Output format: `{json\|ndjson\|table}` |
+| `--format` | `json` | `json`, `ndjson`, `table`, `markdown` or `md` |
 | `--include-repo` | all repositories | Keep only the repositories matching this pattern, such as `octo/*`, `owner/repo` or `[HOST/]OWNER/REPO` (repeatable) |
 | `--input` | - | Read a snapshot `metrics collect` wrote instead of collecting from the API, `-` for stdin. Mutually exclusive with every collection flag |
 | `-q`, `--jq` | - | Filter JSON output using a jq expression |
@@ -1192,7 +1205,7 @@ Options:
 ### Report how long each step of every job takes
 
 ```sh
-gh runner-kit metrics steps [--repo [HOST/]OWNER/REPO | --owner OWNER] [--type org|repo] [--job PATTERN]... [--step PATTERN]... [--merge-matrix] [--label LABEL]... [--runner PATTERN]... [--exclude-runner PATTERN]... [--kind all|self-hosted|github-hosted] [--limit N] [--days N | --since TIME] [--until TIME] [--all-repos] [--include-repo PATTERN]... [--exclude-repo PATTERN]... [--branch BRANCH] [--event EVENT] [--workflow FILE] [--max-runs N] [--concurrency N] [--no-cache] [--refresh] [--input FILE] [--format json|ndjson|table] [--jq EXPRESSION] [--template TEMPLATE]
+gh runner-kit metrics steps [--repo [HOST/]OWNER/REPO | --owner OWNER] [--type org|repo] [--job PATTERN]... [--step PATTERN]... [--merge-matrix] [--label LABEL]... [--runner PATTERN]... [--exclude-runner PATTERN]... [--kind all|self-hosted|github-hosted] [--limit N] [--days N | --since TIME] [--until TIME] [--all-repos] [--include-repo PATTERN]... [--exclude-repo PATTERN]... [--branch BRANCH] [--event EVENT] [--workflow FILE] [--max-runs N] [--concurrency N] [--no-cache] [--refresh] [--input FILE] [--format json|ndjson|table|markdown|md] [--jq EXPRESSION] [--template TEMPLATE]
 ```
 
 Report how long each step of every job takes across the collected runs.
@@ -1205,7 +1218,7 @@ The steps come from the same collection and the same local job cache as `metrics
 
 `--job` and `--step` keep the jobs and the steps whose name matches the pattern, where `*` stands for any sequence of characters, including a slash. A step filter does not change the `PRESENCE` denominator, which still counts every selected job.
 
-`--merge-matrix` folds the variants of a matrix job, such as `test (ubuntu, 1.22)` and `test (macos, 1.22)`, into one job named `test`, shown with the number of variants as `test [x2]`. A job name is only folded when another job of the same workflow shares its prefix. It only applies to the table.
+`--merge-matrix` folds the variants of a matrix job, such as `test (ubuntu, 1.22)` and `test (macos, 1.22)`, into one job named `test`, shown with the number of variants as `test [x2]`. A job name is only folded when another job of the same workflow shares its prefix. It applies to the terminal and Markdown tables, not to JSON or NDJSON rows.
 
 The output of a busy organization is large. To bound the API requests rather than the output, combine `--workflow` with `--max-runs`.
 
@@ -1220,7 +1233,7 @@ Options:
 | `--event` | all events | Keep only the workflow runs triggered by this event |
 | `--exclude-repo` | none | Drop the repositories matching this pattern, such as `octo/*` or `[HOST/]OWNER/REPO` (repeatable) |
 | `--exclude-runner` | - | Drop the jobs that ran on this runner name, which accepts a `*` wildcard. Repeatable, and it wins over `--runner` |
-| `--format` | `table` | Output format: `{json\|ndjson\|table}` |
+| `--format` | `table` | `json`, `ndjson`, `table`, `markdown` or `md` |
 | `--include-repo` | all repositories | Keep only the repositories matching this pattern, such as `octo/*`, `owner/repo` or `[HOST/]OWNER/REPO` (repeatable) |
 | `--input` | - | Read a snapshot `metrics collect` wrote instead of collecting from the API, `-` for stdin. Mutually exclusive with every collection flag |
 | `-q`, `--jq` | - | Filter JSON output using a jq expression. Requires an explicit `--format json` |
@@ -1245,7 +1258,7 @@ Options:
 ### Show a self-hosted runner fleet overview
 
 ```sh
-gh runner-kit metrics summary [--repo [HOST/]OWNER/REPO | --owner OWNER] [--type org|repo] [--days N | --since TIME] [--until TIME] [--all-repos] [--include-repo PATTERN]... [--exclude-repo PATTERN]... [--branch BRANCH] [--event EVENT] [--workflow FILE] [--max-runs N] [--concurrency N] [--no-cache] [--refresh] [--input FILE] [--format json] [--jq EXPRESSION] [--template TEMPLATE]
+gh runner-kit metrics summary [--repo [HOST/]OWNER/REPO | --owner OWNER] [--type org|repo] [--days N | --since TIME] [--until TIME] [--all-repos] [--include-repo PATTERN]... [--exclude-repo PATTERN]... [--branch BRANCH] [--event EVENT] [--workflow FILE] [--max-runs N] [--concurrency N] [--no-cache] [--refresh] [--input FILE] [--format json|markdown|md] [--jq EXPRESSION] [--template TEMPLATE]
 ```
 
 Summarize how the self-hosted runner fleet behaved over a time window.
@@ -1268,7 +1281,7 @@ Options:
 | `--days` | `7` | Aggregate over N days ending at `--until` (now by default). Mutually exclusive with `--since` |
 | `--event` | all events | Keep only the workflow runs triggered by this event |
 | `--exclude-repo` | none | Drop the repositories matching this pattern, such as `octo/*` or `[HOST/]OWNER/REPO` (repeatable) |
-| `--format` | - | Output format: `{json}`. Table output is used when not specified |
+| `--format` | terminal table | `json`, `markdown` or `md` |
 | `--include-repo` | all repositories | Keep only the repositories matching this pattern, such as `octo/*`, `owner/repo` or `[HOST/]OWNER/REPO` (repeatable) |
 | `--input` | - | Read a snapshot `metrics collect` wrote instead of collecting from the API, `-` for stdin. Mutually exclusive with every collection flag |
 | `-q`, `--jq` | - | Filter JSON output using a jq expression |
@@ -1286,7 +1299,7 @@ Options:
 ### Show the failure rate and the duration of each workflow
 
 ```sh
-gh runner-kit metrics workflow [--repo [HOST/]OWNER/REPO | --owner OWNER] [--type org|repo] [--self-hosted-only] [--days N | --since TIME] [--until TIME] [--all-repos] [--include-repo PATTERN]... [--exclude-repo PATTERN]... [--branch BRANCH] [--event EVENT] [--workflow FILE] [--max-runs N] [--concurrency N] [--no-cache] [--refresh] [--input FILE] [--format json] [--jq EXPRESSION] [--template TEMPLATE]
+gh runner-kit metrics workflow [--repo [HOST/]OWNER/REPO | --owner OWNER] [--type org|repo] [--self-hosted-only] [--days N | --since TIME] [--until TIME] [--all-repos] [--include-repo PATTERN]... [--exclude-repo PATTERN]... [--branch BRANCH] [--event EVENT] [--workflow FILE] [--max-runs N] [--concurrency N] [--no-cache] [--refresh] [--input FILE] [--format json|markdown|md] [--jq EXPRESSION] [--template TEMPLATE]
 ```
 
 Break the collected jobs down per workflow.
@@ -1307,7 +1320,7 @@ Options:
 | `--days` | `7` | Aggregate over N days ending at `--until` (now by default). Mutually exclusive with `--since` |
 | `--event` | all events | Keep only the workflow runs triggered by this event |
 | `--exclude-repo` | none | Drop the repositories matching this pattern, such as `octo/*` or `[HOST/]OWNER/REPO` (repeatable) |
-| `--format` | - | Output format: `{json}`. Table output is used when not specified |
+| `--format` | terminal table | `json`, `markdown` or `md` |
 | `--include-repo` | all repositories | Keep only the repositories matching this pattern, such as `octo/*`, `owner/repo` or `[HOST/]OWNER/REPO` (repeatable) |
 | `--input` | - | Read a snapshot `metrics collect` wrote instead of collecting from the API, `-` for stdin. Mutually exclusive with every collection flag |
 | `-q`, `--jq` | - | Filter JSON output using a jq expression |
@@ -1326,7 +1339,7 @@ Options:
 ### Show the per-repository workflow summary
 
 ```sh
-gh runner-kit metrics repository [--repo [HOST/]OWNER/REPO | --owner OWNER] [--type org|repo] [--days N | --since TIME] [--until TIME] [--all-repos] [--include-repo PATTERN]... [--exclude-repo PATTERN]... [--branch BRANCH] [--event EVENT] [--workflow FILE] [--max-runs N] [--concurrency N] [--no-cache] [--refresh] [--input FILE] [--format json] [--jq EXPRESSION] [--template TEMPLATE]
+gh runner-kit metrics repository [--repo [HOST/]OWNER/REPO | --owner OWNER] [--type org|repo] [--days N | --since TIME] [--until TIME] [--all-repos] [--include-repo PATTERN]... [--exclude-repo PATTERN]... [--branch BRANCH] [--event EVENT] [--workflow FILE] [--max-runs N] [--concurrency N] [--no-cache] [--refresh] [--input FILE] [--format json|markdown|md] [--jq EXPRESSION] [--template TEMPLATE]
 ```
 
 Aggregate the collected workflow activity by repository.
@@ -1343,7 +1356,7 @@ Options:
 | `--days` | `7` | Aggregate over N days ending at `--until` (now by default). Mutually exclusive with `--since` |
 | `--event` | all events | Keep only the workflow runs triggered by this event |
 | `--exclude-repo` | none | Drop the repositories matching this pattern, such as `octo/*` or `[HOST/]OWNER/REPO` (repeatable) |
-| `--format` | - | Output format: `{json}`. Table output is used when not specified |
+| `--format` | terminal table | `json`, `markdown` or `md` |
 | `--include-repo` | all repositories | Keep only the repositories matching this pattern, such as `octo/*`, `owner/repo` or `[HOST/]OWNER/REPO` (repeatable) |
 | `--input` | - | Read a snapshot `metrics collect` wrote instead of collecting from the API, `-` for stdin. Mutually exclusive with every collection flag |
 | `-q`, `--jq` | - | Filter JSON output using a jq expression |
@@ -1363,7 +1376,7 @@ Options:
 ```sh
 gh runner-kit billing summary [--repo [HOST/]OWNER/REPO | --owner OWNER | --user USER | --enterprise [HOST/]ENTERPRISE] \
   [--year YYYY] [--month M] [--day D] [--cost-center ID] [--product PRODUCT] [--sku SKU] \
-  [--format json] [--jq EXPRESSION] [--template TEMPLATE]
+  [--format json|markdown|md] [--jq EXPRESSION] [--template TEMPLATE]
 ```
 
 Show the billing usage summary: the gross, discount and net quantity and amount of each
@@ -1388,7 +1401,7 @@ Options:
 | `--cost-center` | - | Summarize a single cost center by ID (enterprise only) |
 | `--day` | whole month | Summarize a single day, 1-31 |
 | `--enterprise` | - | Select an enterprise using `[HOST/]ENTERPRISE`; mutually exclusive with `--owner`, `--user` and `--repo` |
-| `--format` | - | Output format: `{json}`. Table output is used when not specified |
+| `--format` | terminal table | `json`, `markdown` or `md` |
 | `-q`, `--jq` | - | Filter JSON output using a jq expression |
 | `--month` | whole year | Summarize a single month, 1-12 |
 | `--owner` | current repository owner | Select an organization by owner name; mutually exclusive with `--user` |
@@ -1402,7 +1415,7 @@ Options:
 ### Show the settings of an organization runner group
 
 ```sh
-gh runner-kit group view <group> [--repo [HOST/]OWNER/REPO | --owner OWNER] [--fields FIELD,...] [--format json] [--jq EXPRESSION] [--template TEMPLATE]
+gh runner-kit group view <group> [--repo [HOST/]OWNER/REPO | --owner OWNER] [--fields FIELD,...] [--format json|markdown|md] [--jq EXPRESSION] [--template TEMPLATE]
 ```
 
 Show the settings of an organization runner group. The `<group>` argument is required and selects the runner group by name or by ID.
@@ -1412,7 +1425,7 @@ Options:
 | Option | Default | Description |
 | --- | --- | --- |
 | `--fields` | all fields | Fields to display: `{DEFAULT\|ID\|INHERITED\|NAME\|PUBLIC_REPOSITORIES\|RESTRICTED_TO_WORKFLOWS\|VISIBILITY}` |
-| `--format` | - | Output format: `{json}`. Table output is used when not specified |
+| `--format` | terminal table | `json`, `markdown` or `md` |
 | `-q`, `--jq` | - | Filter JSON output using a jq expression |
 | `--owner` | current repository owner | Select an organization by owner name |
 | `-R`, `--repo` | current repository | Select a repository using the `[HOST/]OWNER/REPO` format |
@@ -1447,7 +1460,7 @@ Options:
 ### Update the settings of an organization runner group
 
 ```sh
-gh runner-kit group update <group> [--repo [HOST/]OWNER/REPO | --owner OWNER] (--name NAME | --visibility selected|all|private | --allows-public-repositories) [--dryrun] [--format json] [--jq EXPRESSION] [--template TEMPLATE]
+gh runner-kit group update <group> [--repo [HOST/]OWNER/REPO | --owner OWNER] (--name NAME | --visibility selected|all|private | --allows-public-repositories) [--dryrun] [--format json|markdown|md] [--jq EXPRESSION] [--template TEMPLATE]
 ```
 
 Update the settings of an organization runner group. The `<group>` argument is required and selects the runner group by name or by ID.
@@ -1462,7 +1475,7 @@ Options:
 | --- | --- | --- |
 | `--allows-public-repositories` | unchanged | Let public repositories use the runner group |
 | `-n`, `--dryrun` | `false` | Show what would be done without making any changes |
-| `--format` | - | Output format: `{json}`. Table output is used when not specified |
+| `--format` | terminal table | `json`, `markdown` or `md` |
 | `-q`, `--jq` | - | Filter JSON output using a jq expression |
 | `--name` | unchanged | Rename the runner group |
 | `--owner` | current repository owner | Select an organization by owner name |

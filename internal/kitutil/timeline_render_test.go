@@ -92,7 +92,7 @@ func TestWriteRunTimelineJSONQuotesLargeIDs(t *testing.T) {
 
 func TestRenderRunTimeline(t *testing.T) {
 	streams, _, stdout, _ := iostreams.Test()
-	r := render.NewRenderer(nil)
+	r := render.NewRenderer(render.RendererOptions{})
 	r.IO = streams
 	if err := RenderRunTimeline(r, testTimeline(), true); err != nil {
 		t.Fatalf("RenderRunTimeline() error = %v", err)
@@ -102,5 +102,28 @@ func TestRenderRunTimeline(t *testing.T) {
 		if !strings.Contains(out, want) {
 			t.Errorf("output does not contain %q:\n%s", want, out)
 		}
+	}
+}
+
+func TestRenderRunTimelineMarkdownWithoutWaiting(t *testing.T) {
+	r := render.NewStringRenderer(nil)
+	r.Renderer.Markdown = true
+	timeline := testTimeline()
+	timeline.Workflow = "```build\n# test"
+	timeline.Jobs[0].Name = "build | test"
+
+	if err := RenderRunTimeline(&r.Renderer, timeline, false); err != nil {
+		t.Fatal(err)
+	}
+	out := r.Stdout.String()
+	table := strings.Index(out, "\n|")
+	if table < 0 {
+		t.Fatalf("missing Markdown table:\n%s", out)
+	}
+	header, _, _ := strings.Cut(out[table+1:], "\n")
+	if !strings.HasPrefix(out, "Workflow: ```build # test") ||
+		!strings.Contains(header, "OFFSET") || strings.Contains(header, "WAIT") ||
+		!strings.Contains(out, `build \| test`) || !strings.Contains(out, "+7s") {
+		t.Fatalf("unexpected Markdown timeline:\n%s", out)
 	}
 }

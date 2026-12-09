@@ -43,7 +43,7 @@ Jobs that ran on GitHub-hosted runners are excluded.`,
 
 			rows := metricspkg.BuildCapacityStats(data, wait, targetUtilization)
 
-			r := render.NewRenderer(flags.Exporter)
+			r := render.NewRenderer(flags.Output)
 			if err := kitutil.RenderMetricsCapacity(r, rows); err != nil {
 				return err
 			}

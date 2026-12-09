@@ -3,9 +3,9 @@ package cmd
 import (
 	"fmt"
 
-	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
 	"github.com/srz-zumix/gh-runner-kit/internal/kitutil"
+	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/gh"
 	"github.com/srz-zumix/go-gh-extension/pkg/parser"
 	"github.com/srz-zumix/go-gh-extension/pkg/render"
@@ -20,7 +20,7 @@ func NewListCmd() *cobra.Command {
 	var status string
 	var nameOnly bool
 	var fields []string
-	var exporter cmdutil.Exporter
+	var output render.RendererOptions
 
 	cmd := &cobra.Command{
 		Use:   "list",
@@ -78,7 +78,7 @@ waiting for one.`,
 			}
 			runners = kitutil.FilterByStatus(runners, status)
 
-			r := render.NewRenderer(exporter)
+			r := render.NewRenderer(output)
 			if nameOnly {
 				return r.RenderNames(runners)
 			}
@@ -95,7 +95,7 @@ waiting for one.`,
 	kitutil.AddStatusFlag(cmd, &status)
 	f.BoolVar(&nameOnly, "name-only", false, "Print only the runner names")
 	kitutil.AddFieldsFlag(cmd, &fields)
-	cmdutil.AddFormatFlags(cmd, &exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &output)
 	cmd.MarkFlagsMutuallyExclusive("enterprise", "owner")
 	cmd.MarkFlagsMutuallyExclusive("enterprise", "repo")
 	cmd.MarkFlagsMutuallyExclusive("enterprise", "type")

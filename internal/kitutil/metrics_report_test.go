@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/srz-zumix/gh-runner-kit/pkg/metrics"
+	"github.com/srz-zumix/go-gh-extension/pkg/render"
 )
 
 func TestParseReportSectionsDefaultsExcludeCost(t *testing.T) {
@@ -90,5 +91,34 @@ func TestBuildMetricsReportTimeZone(t *testing.T) {
 	})
 	if err == nil || !strings.Contains(err.Error(), "invalid --time-zone") {
 		t.Fatalf("invalid time zone error = %v", err)
+	}
+}
+
+func TestRenderMetricsReportMarkdown(t *testing.T) {
+	start := time.Date(2025, 1, 2, 0, 0, 0, 0, time.UTC)
+	report := &Report{
+		Summary:        &metrics.Summary{},
+		Runner:         []metrics.RunnerRow{{Key: "sample | pool"}},
+		Window:         metrics.Window{Start: start, End: start.Add(time.Hour)},
+		Runs:           3,
+		TruncatedRepos: 1,
+	}
+	r := render.NewStringRenderer(nil)
+	r.Renderer.Markdown = true
+	if err := RenderMetricsReport(&r.Renderer, report, []ReportSection{ReportSectionSummary, ReportSectionRunner}); err != nil {
+		t.Fatal(err)
+	}
+
+	out := r.Stdout.String()
+	for _, want := range []string{
+		"## SUMMARY\n\n|",
+		"\n\n## RUNNER\n\n|",
+		`sample \| pool`,
+		"\n\nWindow: 2025-01-02T00:00:00Z - 2025-01-02T01:00:00Z (1h0m0s), runs: 3",
+		"Warning: --max-runs was reached",
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("Markdown report does not contain %q:\n%s", want, out)
+		}
 	}
 }

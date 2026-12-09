@@ -19,7 +19,6 @@ const (
 // NewRunsCmd creates the metrics runs command.
 func NewRunsCmd() *cobra.Command {
 	var flags kitutil.MetricsFlags
-	format := runsFormatJSON
 
 	cmd := &cobra.Command{
 		Use:   "runs",
@@ -44,11 +43,11 @@ coverage.`,
 			}
 			rows := metricspkg.BuildRunRows(data)
 
-			r := render.NewRenderer(flags.Exporter)
+			r := render.NewRenderer(flags.Output)
 			if r.HasExporter() {
 				return r.RenderExportedData(rows)
 			}
-			if format == runsFormatTable {
+			if flags.Output.Format == runsFormatTable || r.Markdown {
 				if err := kitutil.RenderMetricsRuns(r, rows); err != nil {
 					return err
 				}
@@ -58,7 +57,7 @@ coverage.`,
 
 			kitutil.WarnMetricsWarnings(data.Warnings)
 			write := kitutil.WriteMetricsRunsJSON
-			if format == runsFormatNDJSON {
+			if flags.Output.Format == runsFormatNDJSON {
 				write = kitutil.WriteMetricsRunsNDJSON
 			}
 			if err := write(r.IO.Out, rows); err != nil {
@@ -68,7 +67,7 @@ coverage.`,
 		},
 	}
 
-	flags.Add(cmd)
-	cobra.CheckErr(cmdflags.SetupFormatFlagWithNonJSONFormats(cmd, &flags.Exporter, &format, runsFormatJSON, []string{runsFormatNDJSON, runsFormatTable}))
+	flags.Add(cmd, kitutil.WithoutFormatFlags())
+	cmdflags.AddFormatFlags(cmd, &flags.Output, runsFormatJSON, []string{runsFormatNDJSON, runsFormatTable, render.FormatMarkdown, render.FormatMarkdownShort})
 	return cmd
 }

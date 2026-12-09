@@ -3,7 +3,6 @@ package job
 import (
 	"fmt"
 
-	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
 	"github.com/srz-zumix/gh-runner-kit/internal/kitutil"
 	metricspkg "github.com/srz-zumix/gh-runner-kit/pkg/metrics"
@@ -27,8 +26,7 @@ func NewTimelineCmd() *cobra.Command {
 	var noCache bool
 	var refresh bool
 	var input string
-	var exporter cmdutil.Exporter
-	format := timelineFormatTable
+	var output render.RendererOptions
 
 	cmd := &cobra.Command{
 		Use:   "timeline <RUN>",
@@ -79,11 +77,11 @@ The jobs of a completed attempt are cached on disk, like the metrics subcommands
 				logger.Warn("no job matched", "run_id", tl.RunID, "attempt", tl.RunAttempt)
 			}
 
-			r := render.NewRenderer(exporter)
+			r := render.NewRenderer(output)
 			if r.HasExporter() {
 				return r.RenderExportedData(kitutil.RunTimelineJSON(tl))
 			}
-			if format == timelineFormatMermaid {
+			if output.Format == timelineFormatMermaid {
 				if err := kitutil.WriteRunTimelineMermaid(r.IO.Out, tl, showWaiting); err != nil {
 					return fmt.Errorf("failed to write the Mermaid timeline of run %d: %w", tl.RunID, err)
 				}
@@ -106,9 +104,7 @@ The jobs of a completed attempt are cached on disk, like the metrics subcommands
 	f.StringVar(&input, "input", "", "Read the run and attempt from a metrics snapshot without API requests")
 	cmd.MarkFlagsMutuallyExclusive("input", "no-cache")
 	cmd.MarkFlagsMutuallyExclusive("input", "refresh")
-	cmdutil.AddFormatFlags(cmd, &exporter)
-	// The setup can only fail when the format flag is missing, which AddFormatFlags registers.
-	cobra.CheckErr(cmdflags.SetupFormatFlagWithNonJSONFormats(cmd, &exporter, &format, timelineFormatTable, []string{timelineFormatMermaid, timelineFormatTable}))
+	cmdflags.AddFormatFlags(cmd, &output, timelineFormatTable, []string{timelineFormatMermaid, timelineFormatTable, render.FormatMarkdown, render.FormatMarkdownShort})
 
 	return cmd
 }

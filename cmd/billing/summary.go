@@ -58,7 +58,7 @@ or billing manager access. Amounts are in USD and are not an invoice.`,
 					return fmt.Errorf("failed to get the billing usage summary of organization %s: %w", repo.Owner, err)
 				}
 			}
-			return render.NewRenderer(flags.Exporter).RenderBillingSummary(summary)
+			return render.NewRenderer(flags.Output).RenderBillingSummary(summary)
 		},
 	}
 

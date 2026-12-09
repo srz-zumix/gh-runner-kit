@@ -69,7 +69,7 @@ billing platform is required. Amounts are in USD and are not an invoice.`,
 			}
 
 			rows = gh.FilterBillingUsageRows(rows, flags.Product, flags.RepositoryFilter(repo))
-			return render.NewRenderer(flags.Exporter).RenderBillingUsage(rows, groupBy)
+			return render.NewRenderer(flags.Output).RenderBillingUsage(rows, groupBy)
 		},
 	}
 

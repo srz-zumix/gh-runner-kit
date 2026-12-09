@@ -32,7 +32,7 @@ Jobs that ran on GitHub-hosted runners are excluded.`,
 				return err
 			}
 
-			r := render.NewRenderer(flags.Exporter)
+			r := render.NewRenderer(flags.Output)
 			if err := kitutil.RenderMetricsQueue(r, metricspkg.BuildQueueStats(data)); err != nil {
 				return err
 			}

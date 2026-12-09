@@ -170,7 +170,12 @@ func RenderMetricsReport(r *render.Renderer, report *Report, sections []ReportSe
 		if i > 0 {
 			r.WriteLine("")
 		}
-		r.WriteLine("== " + strings.ToUpper(string(section)) + " ==")
+		heading := strings.ToUpper(string(section))
+		if r.Markdown {
+			r.WriteLine("## " + heading)
+		} else {
+			r.WriteLine("== " + heading + " ==")
+		}
 		if err := renderReportSectionTable(r, report, section); err != nil {
 			return err
 		}

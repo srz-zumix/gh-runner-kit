@@ -3,11 +3,12 @@ package kitutil
 import (
 	"strings"
 
-	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/cli/go-gh/v2/pkg/repository"
 	"github.com/spf13/cobra"
 	"github.com/srz-zumix/gh-runner-kit/pkg/billing"
+	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/gh"
+	"github.com/srz-zumix/go-gh-extension/pkg/render"
 )
 
 // DefaultBillingProduct is the billing product the billing commands report unless --product says otherwise.
@@ -21,7 +22,7 @@ type BillingFlags struct {
 	Enterprise string
 	Product    string
 	Period     billing.Period
-	Exporter   cmdutil.Exporter
+	Output     render.RendererOptions
 
 	hour int
 }
@@ -42,7 +43,7 @@ func (b *BillingFlags) Add(cmd *cobra.Command, withHour bool) {
 	}
 	f.StringVar(&b.Period.CostCenterID, "cost-center", "", "Report a single cost center by ID (enterprise only)")
 	f.StringVar(&b.Product, "product", DefaultBillingProduct, "Report only this billing product; empty reports every product")
-	cmdutil.AddFormatFlags(cmd, &b.Exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &b.Output)
 
 	cmd.MarkFlagsMutuallyExclusive("enterprise", "owner")
 	cmd.MarkFlagsMutuallyExclusive("enterprise", "user")

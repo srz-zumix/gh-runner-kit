@@ -12,7 +12,6 @@ import (
 
 func NewExportCmd() *cobra.Command {
 	var flags kitutil.MetricsFlags
-	var exportFormat string
 	var summary bool
 
 	cmd := &cobra.Command{
@@ -44,7 +43,7 @@ Actions, where that variable is not set.`,
 			kitutil.WarnMetricsWarnings(data.Warnings)
 			report := metricspkg.BuildExportReport(data)
 
-			r := render.NewRenderer(flags.Exporter)
+			r := render.NewRenderer(flags.Output)
 			if r.HasExporter() {
 				if err := r.RenderExportedData(report); err != nil {
 					return err
@@ -62,9 +61,8 @@ Actions, where that variable is not set.`,
 		},
 	}
 
-	flags.Add(cmd)
-	// The setup can only fail when the format flag is missing, which flags.Add registers.
-	cobra.CheckErr(cmdflags.SetupFormatFlagWithNonJSONFormats(cmd, &flags.Exporter, &exportFormat, "prometheus", []string{"prometheus"}))
+	flags.Add(cmd, kitutil.WithoutFormatFlags())
+	cmdflags.AddFormatFlags(cmd, &flags.Output, "prometheus", []string{"prometheus"})
 	cmd.Flags().BoolVar(&summary, "summary", false, "Also append a Markdown report to $"+kitutil.MetricsStepSummaryEnv)
 
 	return cmd

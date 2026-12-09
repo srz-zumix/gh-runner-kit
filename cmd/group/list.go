@@ -6,6 +6,7 @@ import (
 	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
 	"github.com/srz-zumix/gh-runner-kit/internal/kitutil"
+	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/gh"
 	"github.com/srz-zumix/go-gh-extension/pkg/render"
 )
@@ -15,7 +16,7 @@ func NewListCmd() *cobra.Command {
 	var ownerFlag string
 	var nameOnly bool
 	var fields []string
-	var exporter cmdutil.Exporter
+	var output render.RendererOptions
 
 	cmd := &cobra.Command{
 		Use:   "list",
@@ -38,7 +39,7 @@ current repository. Reading runner groups requires organization owner permission
 				return fmt.Errorf("failed to list runner groups of %s: %w", repo.Owner, err)
 			}
 
-			r := render.NewRenderer(exporter)
+			r := render.NewRenderer(output)
 			if nameOnly {
 				return r.RenderNames(groups)
 			}
@@ -51,7 +52,7 @@ current repository. Reading runner groups requires organization owner permission
 	f.StringVar(&ownerFlag, "owner", "", "Select an organization by owner name")
 	f.BoolVar(&nameOnly, "name-only", false, "Print only the runner group names")
 	cmdutil.StringSliceEnumFlag(cmd, &fields, "fields", "", nil, render.RunnerGroupFields(), "Table columns to display")
-	cmdutil.AddFormatFlags(cmd, &exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &output)
 
 	return cmd
 }

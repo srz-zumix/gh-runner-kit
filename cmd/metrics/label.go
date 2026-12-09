@@ -33,7 +33,7 @@ runner used to carry. Jobs that ran on GitHub-hosted runners are excluded.`,
 				return err
 			}
 
-			r := render.NewRenderer(flags.Exporter)
+			r := render.NewRenderer(flags.Output)
 			if err := kitutil.RenderMetricsLabels(r, metricspkg.BuildLabelStats(data, includeUnused)); err != nil {
 				return err
 			}

@@ -37,7 +37,7 @@ The footer always states the window and the number of runs the report is based o
 				return err
 			}
 
-			r := render.NewRenderer(flags.Exporter)
+			r := render.NewRenderer(flags.Output)
 			return kitutil.RenderMetricsSummary(r, metricspkg.BuildSummary(data))
 		},
 	}

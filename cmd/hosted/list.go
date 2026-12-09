@@ -6,6 +6,7 @@ import (
 	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
 	"github.com/srz-zumix/gh-runner-kit/internal/kitutil"
+	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/gh"
 	"github.com/srz-zumix/go-gh-extension/pkg/render"
 )
@@ -14,7 +15,7 @@ func NewListCmd() *cobra.Command {
 	var repoFlag, ownerFlag, enterpriseFlag string
 	var nameOnly, excludeInherited bool
 	var fields []string
-	var exporter cmdutil.Exporter
+	var output render.RendererOptions
 
 	cmd := &cobra.Command{
 		Use:   "list",
@@ -50,7 +51,7 @@ permission. Use --fields to choose the table columns.`,
 			if err != nil {
 				return fmt.Errorf("failed to list GitHub-hosted runners of %s: %w", repo.Owner, err)
 			}
-			r := render.NewRenderer(exporter)
+			r := render.NewRenderer(output)
 			if nameOnly {
 				return r.RenderNames(runners)
 			}
@@ -65,7 +66,7 @@ permission. Use --fields to choose the table columns.`,
 	f.BoolVar(&excludeInherited, "exclude-inherited", false, "Do not list the pools of runner groups inherited from the enterprise")
 	f.BoolVar(&nameOnly, "name-only", false, "Print only the runner names")
 	cmdutil.StringSliceEnumFlag(cmd, &fields, "fields", "", nil, kitutil.HostedRunnerFields(), "Table columns to display")
-	cmdutil.AddFormatFlags(cmd, &exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &output)
 	cmd.MarkFlagsMutuallyExclusive("enterprise", "owner")
 	cmd.MarkFlagsMutuallyExclusive("enterprise", "repo")
 	cmd.MarkFlagsMutuallyExclusive("enterprise", "exclude-inherited")

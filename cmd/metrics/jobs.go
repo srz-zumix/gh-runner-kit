@@ -21,9 +21,6 @@ const (
 func NewJobsCmd() *cobra.Command {
 	var flags kitutil.MetricsFlags
 	var opts metricspkg.JobRowOptions
-	// The listing defaults to JSON, and an unchanged --format leaves the exporter unset,
-	// so the format is tracked here rather than being inferred from the exporter.
-	format := jobsFormatJSON
 
 	cmd := &cobra.Command{
 		Use:   "jobs",
@@ -71,7 +68,7 @@ truncated_repos=N, go to stderr.`,
 			}
 			rows := metricspkg.BuildJobRows(data, opts)
 
-			r := render.NewRenderer(flags.Exporter)
+			r := render.NewRenderer(flags.Output)
 			if r.HasExporter() {
 				// The exported JSON is the whole of stdout too, so the warnings go to stderr.
 				kitutil.WarnMetricsWarnings(data.Warnings)
@@ -79,7 +76,7 @@ truncated_repos=N, go to stderr.`,
 				return r.RenderExportedData(rows)
 			}
 
-			if format == jobsFormatTable {
+			if flags.Output.Format == jobsFormatTable || r.Markdown {
 				if err := kitutil.RenderMetricsJobs(r, rows); err != nil {
 					return err
 				}
@@ -92,7 +89,7 @@ truncated_repos=N, go to stderr.`,
 			kitutil.WarnMetricsWarnings(data.Warnings)
 			kitutil.WarnMetricsTruncatedRepos(data.TruncatedRepos())
 			write := kitutil.WriteMetricsJobsJSON
-			if format == jobsFormatNDJSON {
+			if flags.Output.Format == jobsFormatNDJSON {
 				write = kitutil.WriteMetricsJobsNDJSON
 			}
 			if err := write(r.IO.Out, rows); err != nil {
@@ -102,9 +99,8 @@ truncated_repos=N, go to stderr.`,
 		},
 	}
 
-	flags.Add(cmd)
-	// The setup can only fail when the format flag is missing, which flags.Add registers.
-	cobra.CheckErr(cmdflags.SetupFormatFlagWithNonJSONFormats(cmd, &flags.Exporter, &format, jobsFormatJSON, []string{jobsFormatNDJSON, jobsFormatTable}))
+	flags.Add(cmd, kitutil.WithoutFormatFlags())
+	cmdflags.AddFormatFlags(cmd, &flags.Output, jobsFormatJSON, []string{jobsFormatNDJSON, jobsFormatTable, render.FormatMarkdown, render.FormatMarkdownShort})
 	f := cmd.Flags()
 	f.StringArrayVar(&opts.Labels, "label", nil, "Keep only the jobs requesting this label (repeatable)")
 	f.StringArrayVar(&opts.Runners, "runner", nil, "Keep only the jobs that ran on this runner name, which accepts a * wildcard (repeatable)")

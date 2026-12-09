@@ -53,7 +53,7 @@ excluded.`,
 				return err
 			}
 
-			r := render.NewRenderer(flags.Exporter)
+			r := render.NewRenderer(flags.Output)
 			if err := kitutil.RenderMetricsConcurrency(r, rows); err != nil {
 				return err
 			}
