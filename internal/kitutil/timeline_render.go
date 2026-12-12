@@ -44,7 +44,7 @@ func RunTimelineJSON(tl metrics.RunTimeline) any {
 func RenderRunTimeline(r *render.Renderer, tl metrics.RunTimeline, showWaiting bool) error {
 	workflow := FormatOptional(tl.Workflow)
 	if r.Markdown {
-		workflow = "Workflow: " + strings.NewReplacer("\r\n", " ", "\r", " ", "\n", " ").Replace(workflow)
+		workflow = "Workflow: " + render.EscapeMarkdownText(workflow)
 	}
 	r.WriteLine(fmt.Sprintf("%s #%d (attempt %d): %s, %s",
 		workflow, tl.RunID, tl.RunAttempt, timelineOutcome(tl.Status, tl.Conclusion), FormatDuration(tl.Duration)))
