@@ -7,7 +7,7 @@ require (
 	github.com/cli/go-gh/v2 v2.17.1
 	github.com/google/go-github/v93 v93.0.0
 	github.com/spf13/cobra v1.10.2
-	github.com/srz-zumix/go-gh-extension v0.8.0
+	github.com/srz-zumix/go-gh-extension v0.8.1
 	golang.org/x/sync v0.25.0
 )
 

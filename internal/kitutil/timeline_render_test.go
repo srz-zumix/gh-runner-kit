@@ -109,7 +109,7 @@ func TestRenderRunTimelineMarkdownWithoutWaiting(t *testing.T) {
 	r := render.NewStringRenderer(nil)
 	r.Renderer.Markdown = true
 	timeline := testTimeline()
-	timeline.Workflow = "```build\n# test"
+	timeline.Workflow = "```build\n# test <!-- nightly --> *x* [l](u) &amp;"
 	timeline.Jobs[0].Name = "build | test"
 
 	if err := RenderRunTimeline(&r.Renderer, timeline, false); err != nil {
@@ -121,7 +121,7 @@ func TestRenderRunTimelineMarkdownWithoutWaiting(t *testing.T) {
 		t.Fatalf("missing Markdown table:\n%s", out)
 	}
 	header, _, _ := strings.Cut(out[table+1:], "\n")
-	if !strings.HasPrefix(out, "Workflow: ```build # test") ||
+	if !strings.HasPrefix(out, "Workflow: \\`\\`\\`build \\# test \\<\\!\\-\\- nightly \\-\\-\\> \\*x\\* \\[l\\]\\(u\\) \\&amp\\;") ||
 		!strings.Contains(header, "OFFSET") || strings.Contains(header, "WAIT") ||
 		!strings.Contains(out, `build \| test`) || !strings.Contains(out, "+7s") {
 		t.Fatalf("unexpected Markdown timeline:\n%s", out)
