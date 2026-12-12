@@ -13,7 +13,6 @@ import (
 
 // Output formats of the step listing.
 const (
-	stepsFormatJSON   = "json"
 	stepsFormatNDJSON = "ndjson"
 	stepsFormatTable  = "table"
 )
@@ -23,7 +22,6 @@ func NewStepsCmd() *cobra.Command {
 	var flags kitutil.MetricsFlags
 	var opts metricspkg.StepRowOptions
 	var mergeMatrix bool
-	format := stepsFormatTable
 
 	cmd := &cobra.Command{
 		Use:   "steps",
@@ -61,7 +59,7 @@ change the PRESENCE denominator, which still counts every selected job.
 --merge-matrix folds the variants of a matrix job, such as "test (ubuntu, 1.22)" and
 "test (macos, 1.22)", into one job named "test", shown with the number of variants.
 A job name is only folded when another job of the same workflow shares its prefix.
-It only applies to the table.
+This applies to the terminal and Markdown tables, not to JSON or NDJSON rows.
 
 --limit caps the rows written by --format json and --format ndjson, and the lines of
 the table, which still aggregates every step. To bound the API requests rather than
@@ -77,7 +75,7 @@ the output, combine --workflow with --max-runs.`,
 				return err
 			}
 
-			r := render.NewRenderer(flags.Exporter)
+			r := render.NewRenderer(flags.Output)
 			if r.HasExporter() {
 				// The exported JSON is the whole of stdout too, so the warnings go to stderr.
 				kitutil.WarnMetricsWarnings(data.Warnings)
@@ -85,7 +83,7 @@ the output, combine --workflow with --max-runs.`,
 				return r.RenderExportedData(metricspkg.BuildStepRows(data, opts))
 			}
 
-			if format == stepsFormatTable {
+			if flags.Output.Format == stepsFormatTable || r.Markdown {
 				stats := metricspkg.BuildStepStats(data, opts, metricspkg.StepStatOptions{
 					MergeMatrix: mergeMatrix,
 					Limit:       opts.Limit,
@@ -102,7 +100,7 @@ the output, combine --workflow with --max-runs.`,
 			kitutil.WarnMetricsWarnings(data.Warnings)
 			kitutil.WarnMetricsTruncatedRepos(data.TruncatedRepos())
 			write := kitutil.WriteMetricsStepsJSON
-			if format == stepsFormatNDJSON {
+			if flags.Output.Format == stepsFormatNDJSON {
 				write = kitutil.WriteMetricsStepsNDJSON
 			}
 			if err := write(r.IO.Out, metricspkg.BuildStepRows(data, opts)); err != nil {
@@ -112,9 +110,8 @@ the output, combine --workflow with --max-runs.`,
 		},
 	}
 
-	flags.Add(cmd)
-	// The setup can only fail when the format flag is missing, which flags.Add registers.
-	cobra.CheckErr(cmdflags.SetupFormatFlagWithNonJSONFormats(cmd, &flags.Exporter, &format, stepsFormatTable, []string{stepsFormatNDJSON, stepsFormatTable}))
+	flags.Add(cmd, kitutil.WithoutFormatFlags())
+	cmdflags.AddFormatFlags(cmd, &flags.Output, stepsFormatTable, []string{stepsFormatNDJSON, stepsFormatTable, render.FormatMarkdown, render.FormatMarkdownShort})
 	f := cmd.Flags()
 	f.StringArrayVar(&opts.Labels, "label", nil, "Keep only the jobs requesting this label (repeatable)")
 	f.StringArrayVar(&opts.Runners, "runner", nil, "Keep only the jobs that ran on this runner name, which accepts a * wildcard (repeatable)")

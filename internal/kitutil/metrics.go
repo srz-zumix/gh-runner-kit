@@ -6,14 +6,15 @@ import (
 	"os"
 	"time"
 
-	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/cli/go-gh/v2/pkg/auth"
 	"github.com/cli/go-gh/v2/pkg/repository"
 	"github.com/spf13/cobra"
 	"github.com/srz-zumix/gh-runner-kit/pkg/metrics"
+	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/gh"
 	"github.com/srz-zumix/go-gh-extension/pkg/logger"
 	"github.com/srz-zumix/go-gh-extension/pkg/parser"
+	"github.com/srz-zumix/go-gh-extension/pkg/render"
 )
 
 // MetricsStepSummaryEnv names the file GitHub Actions renders on the run summary page.
@@ -41,7 +42,7 @@ type MetricsFlags struct {
 	AllAttempts  bool
 	Pricing      bool
 	Progress     bool
-	Exporter     cmdutil.Exporter
+	Output       render.RendererOptions
 
 	// snapshot memoizes the --input file across the Window and collect calls of a
 	// single command run, so it is decoded from disk only once.
@@ -69,8 +70,8 @@ func WithoutInputFlag() AddOption {
 	return func(o *addOptions) { o.inputFlag = false }
 }
 
-// WithoutFormatFlags omits --format/--jq/--template for `metrics collect`, which writes
-// a snapshot rather than rendering a report.
+// WithoutFormatFlags skips the shared output flags for snapshot collection and commands
+// that register their own formats.
 func WithoutFormatFlags() AddOption {
 	return func(o *addOptions) { o.formatFlags = false }
 }
@@ -114,7 +115,7 @@ func (m *MetricsFlags) Add(cmd *cobra.Command, opts ...AddOption) {
 		f.StringVar(&m.Input, "input", "", "Read a snapshot metrics collect wrote instead of collecting from the API (- for stdin)")
 	}
 	if options.formatFlags {
-		cmdutil.AddFormatFlags(cmd, &m.Exporter)
+		cmdflags.AddRendererFormatFlags(cmd, &m.Output)
 	}
 
 	cmd.MarkFlagsMutuallyExclusive("days", "since")

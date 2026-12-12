@@ -27,7 +27,7 @@ from the normalized job records, so counts stay consistent with the per-workflow
 			}
 
 			rows := metricspkg.BuildRepositoryStats(data)
-			r := render.NewRenderer(flags.Exporter)
+			r := render.NewRenderer(flags.Output)
 			if err := kitutil.RenderMetricsRepositories(r, rows); err != nil {
 				return err
 			}

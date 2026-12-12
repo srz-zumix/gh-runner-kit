@@ -33,7 +33,7 @@ Jobs that ran on GitHub-hosted runners are excluded.`,
 
 			rows := metricspkg.BuildRunnerStats(data, metricspkg.Grouping(groupBy))
 
-			r := render.NewRenderer(flags.Exporter)
+			r := render.NewRenderer(flags.Output)
 			if err := kitutil.RenderMetricsRunners(r, rows); err != nil {
 				return err
 			}

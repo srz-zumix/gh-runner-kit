@@ -33,7 +33,8 @@ concern.
 
 Pass --section one or more times to pick which reports to print, or leave it unset to
 get every section except cost, which needs one extra billable-usage request per run.
-Accepted sections: %s.
+Accepted sections: %s. Use --format markdown to print the tables under Markdown
+headings, with the same coverage footer as terminal output.
 
 --group-by, --bucket, --time-zone, --label, --self-hosted-only, --include-unused, --target-wait,
 --target-utilization and --rate configure their matching section the same way its own
@@ -92,7 +93,7 @@ accepts a label filter.`, strings.Join(kitutil.ReportSectionNames(), ", ")),
 				return err
 			}
 
-			r := render.NewRenderer(flags.Exporter)
+			r := render.NewRenderer(flags.Output)
 			return kitutil.RenderMetricsReport(r, report, sections)
 		},
 	}

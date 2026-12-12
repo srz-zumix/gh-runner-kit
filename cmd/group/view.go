@@ -4,6 +4,7 @@ import (
 	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
 	"github.com/srz-zumix/gh-runner-kit/internal/kitutil"
+	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/render"
 )
 
@@ -11,7 +12,7 @@ func NewViewCmd() *cobra.Command {
 	var repoFlag string
 	var ownerFlag string
 	var fields []string
-	var exporter cmdutil.Exporter
+	var output render.RendererOptions
 
 	cmd := &cobra.Command{
 		Use:   "view <group>",
@@ -36,7 +37,7 @@ current repository. Reading runner groups requires organization owner permission
 				return err
 			}
 
-			return render.NewRenderer(exporter).RenderRunnerGroup(group, fields)
+			return render.NewRenderer(output).RenderRunnerGroup(group, fields)
 		},
 	}
 
@@ -44,7 +45,7 @@ current repository. Reading runner groups requires organization owner permission
 	f.StringVarP(&repoFlag, "repo", "R", "", "Select a repository using the [HOST/]OWNER/REPO format")
 	f.StringVar(&ownerFlag, "owner", "", "Select an organization by owner name")
 	cmdutil.StringSliceEnumFlag(cmd, &fields, "fields", "", nil, render.RunnerGroupFields(), "Fields to display")
-	cmdutil.AddFormatFlags(cmd, &exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &output)
 
 	return cmd
 }

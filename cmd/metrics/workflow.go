@@ -34,7 +34,7 @@ it down to the fleet, and --workflow to collect a single workflow file to begin 
 
 			rows := metricspkg.BuildWorkflowStats(data, selfHostedOnly)
 
-			r := render.NewRenderer(flags.Exporter)
+			r := render.NewRenderer(flags.Output)
 			if err := kitutil.RenderMetricsWorkflows(r, rows); err != nil {
 				return err
 			}

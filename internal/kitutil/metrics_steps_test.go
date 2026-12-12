@@ -53,7 +53,7 @@ func TestRenderMetricsStepStats(t *testing.T) {
 
 	render1 := func(stats []metrics.StepStat) string {
 		streams, _, stdout, _ := iostreams.Test()
-		r := render.NewRenderer(nil)
+		r := render.NewRenderer(render.RendererOptions{})
 		r.IO = streams
 		if err := RenderMetricsStepStats(r, stats); err != nil {
 			t.Fatalf("RenderMetricsStepStats() error = %v", err)

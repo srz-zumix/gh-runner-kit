@@ -220,6 +220,15 @@ one selection flag is required:
 
 ## Commands
 
+Use `--format markdown` (or `--format md`) on commands that list it to write
+GitHub-flavored Markdown tables to stdout. With `--name-only`, Markdown output
+is a bulleted list. `--jq` and `--template` require `--format json`.
+
+```bash
+gh runner-kit metrics report --section summary --section queue \
+  --format markdown > runner-report.md
+```
+
 ### available
 
 Lists every self-hosted runner a repository can schedule jobs on: the runners
@@ -229,13 +238,13 @@ repositories, or `selected` when the repository is on the group's list).
 
 ```bash
 gh runner-kit available [--repo [HOST/]OWNER/REPO] [--status online|offline|active|idle] \
-  [--name-only] [--fields FIELD,...] [--format json] [--jq EXPRESSION] [--template TEMPLATE]
+  [--name-only] [--fields FIELD,...] [--format json|markdown|md] [--jq EXPRESSION] [--template TEMPLATE]
 ```
 
 | Option | Default | Description |
 | --- | --- | --- |
 | `--fields` | `ID,NAME,OS,STATUS,BUSY,CORDONED,LABELS` | Table columns to display |
-| `--format` | - | Output format: `json`. Table output is used when not specified |
+| `--format` | terminal table | `json`, `markdown` or `md` |
 | `-q`, `--jq` | - | Filter JSON output using a jq expression |
 | `--name-only` | `false` | Print only the runner names |
 | `-R`, `--repo` | current repository | Select a repository |
@@ -258,7 +267,7 @@ not an invoice.
 ```bash
 gh runner-kit billing summary [--repo [HOST/]OWNER/REPO | --owner OWNER | --user USER | --enterprise [HOST/]ENTERPRISE] \
   [--year YYYY] [--month M] [--day D] [--cost-center ID] [--product PRODUCT] [--sku SKU] \
-  [--format json] [--jq EXPRESSION] [--template TEMPLATE]
+  [--format json|markdown|md] [--jq EXPRESSION] [--template TEMPLATE]
 ```
 
 All options are optional. Table output is used by default; JSON output is the full API
@@ -269,7 +278,7 @@ summary. Only the last 24 months are available.
 | `--cost-center` | - | Summarize a single cost center by ID (enterprise only) |
 | `--day` | whole month | Summarize a single day, 1-31 |
 | `--enterprise` | - | Select an enterprise using `[HOST/]ENTERPRISE`; exclusive with `--owner`, `--user` and `--repo` |
-| `--format` | - | Output format: `json`. Table output is used when not specified |
+| `--format` | terminal table | `json`, `markdown` or `md` |
 | `-q`, `--jq` | - | Filter JSON output using a jq expression |
 | `--month` | whole year | Summarize a single month, 1-12 |
 | `--owner` | current repository owner | Select an organization by owner name; exclusive with `--user` |
@@ -292,7 +301,7 @@ not an invoice.
 ```bash
 gh runner-kit billing usage [--repo [HOST/]OWNER/REPO | --owner OWNER | --user USER | --enterprise [HOST/]ENTERPRISE] \
   [--year YYYY] [--month M] [--day D] [--hour H] [--cost-center ID] [--product PRODUCT] \
-  [--group-by date|org|product|repo|sku] [--format json] [--jq EXPRESSION] [--template TEMPLATE]
+  [--group-by date|org|product|repo|sku] [--format json|markdown|md] [--jq EXPRESSION] [--template TEMPLATE]
 ```
 
 All options are optional. Table output is used by default; JSON output is the list of
@@ -303,7 +312,7 @@ lines, or of sums with `--group-by`. Only the last 24 months are available.
 | `--cost-center` | - | Report a single cost center by ID (enterprise only) |
 | `--day` | whole month | Report a single day, 1-31 |
 | `--enterprise` | - | Select an enterprise using `[HOST/]ENTERPRISE`; exclusive with `--owner`, `--user` and `--repo` |
-| `--format` | - | Output format: `json`. Table output is used when not specified |
+| `--format` | terminal table | `json`, `markdown` or `md` |
 | `--group-by` | - | Sum the usage lines by `date`, `org`, `product`, `repo` or `sku` instead of listing them |
 | `--hour` | whole day | Report a single hour, 0-23 (organization and user only) |
 | `-q`, `--jq` | - | Filter JSON output using a jq expression |
@@ -393,14 +402,14 @@ repository access, so grant it afterwards from the organization settings unless
 ```bash
 gh runner-kit group create <name> [--repo [HOST/]OWNER/REPO | --owner OWNER] \
   [--visibility selected|all|private] [--allows-public-repositories] [--dryrun] \
-  [--format json] [--jq EXPRESSION] [--template TEMPLATE]
+  [--format json|markdown|md] [--jq EXPRESSION] [--template TEMPLATE]
 ```
 
 | Option | Default | Description |
 | --- | --- | --- |
 | `--allows-public-repositories` | `false` | Let public repositories use the runner group |
 | `-n`, `--dryrun` | `false` | Show what would be done without making any changes |
-| `--format` | - | Output format: `json`. Table output is used when not specified |
+| `--format` | terminal table | `json`, `markdown` or `md` |
 | `-q`, `--jq` | - | Filter JSON output using a jq expression |
 | `--owner` | current repository owner | Select an organization by owner name |
 | `-R`, `--repo` | current repository | Select a repository |
@@ -434,13 +443,13 @@ from `--owner`, or from the owner of `--repo` or of the current repository.
 ```bash
 gh runner-kit group list [--repo [HOST/]OWNER/REPO | --owner OWNER] \
   [--name-only] [--fields FIELD,...] \
-  [--format json] [--jq EXPRESSION] [--template TEMPLATE]
+  [--format json|markdown|md] [--jq EXPRESSION] [--template TEMPLATE]
 ```
 
 | Option | Default | Description |
 | --- | --- | --- |
 | `--fields` | `ID,NAME,VISIBILITY,DEFAULT,INHERITED` | Table columns to display |
-| `--format` | - | Output format: `json`. Table output is used when not specified |
+| `--format` | terminal table | `json`, `markdown` or `md` |
 | `-q`, `--jq` | - | Filter JSON output using a jq expression |
 | `--name-only` | `false` | Print only the runner group names |
 | `--owner` | current repository owner | Select an organization by owner name |
@@ -460,12 +469,12 @@ runner groups whose visibility is `selected` have a repository access list.
 
 ```bash
 gh runner-kit group repos <group> [--repo [HOST/]OWNER/REPO | --owner OWNER] \
-  [--name-only] [--format json] [--jq EXPRESSION] [--template TEMPLATE]
+  [--name-only] [--format json|markdown|md] [--jq EXPRESSION] [--template TEMPLATE]
 ```
 
 | Option | Default | Description |
 | --- | --- | --- |
-| `--format` | - | Output format: `json`. Table output is used when not specified |
+| `--format` | terminal table | `json`, `markdown` or `md` |
 | `-q`, `--jq` | - | Filter JSON output using a jq expression |
 | `--name-only` | `false` | Print only the repository names |
 | `--owner` | current repository owner | Select an organization by owner name |
@@ -498,13 +507,13 @@ group is a required positional argument, given as a group name or a group ID.
 ```bash
 gh runner-kit group runner list <group> [--repo [HOST/]OWNER/REPO | --owner OWNER] \
   [--status online|offline|active|idle] [--name-only] [--fields FIELD,...] \
-  [--format json] [--jq EXPRESSION] [--template TEMPLATE]
+  [--format json|markdown|md] [--jq EXPRESSION] [--template TEMPLATE]
 ```
 
 | Option | Default | Description |
 | --- | --- | --- |
 | `--fields` | `ID,NAME,OS,STATUS,BUSY,CORDONED,LABELS` | Table columns to display |
-| `--format` | - | Output format: `json`. Table output is used when not specified |
+| `--format` | terminal table | `json`, `markdown` or `md` |
 | `-q`, `--jq` | - | Filter JSON output using a jq expression |
 | `--name-only` | `false` | Print only the runner names |
 | `--owner` | current repository owner | Select an organization by owner name |
@@ -541,14 +550,14 @@ the command line are changed, and at least one of `--name`, `--visibility` and
 ```bash
 gh runner-kit group update <group> [--repo [HOST/]OWNER/REPO | --owner OWNER] \
   (--name NAME | --visibility selected|all|private | --allows-public-repositories) \
-  [--dryrun] [--format json] [--jq EXPRESSION] [--template TEMPLATE]
+  [--dryrun] [--format json|markdown|md] [--jq EXPRESSION] [--template TEMPLATE]
 ```
 
 | Option | Default | Description |
 | --- | --- | --- |
 | `--allows-public-repositories` | unchanged | Let public repositories use the runner group |
 | `-n`, `--dryrun` | `false` | Show what would be done without making any changes |
-| `--format` | - | Output format: `json`. Table output is used when not specified |
+| `--format` | terminal table | `json`, `markdown` or `md` |
 | `-q`, `--jq` | - | Filter JSON output using a jq expression |
 | `--name` | unchanged | Rename the runner group |
 | `--owner` | current repository owner | Select an organization by owner name |
@@ -564,13 +573,14 @@ Shows the settings of an organization runner group as a field/value table.
 
 ```bash
 gh runner-kit group view <group> [--repo [HOST/]OWNER/REPO | --owner OWNER] \
-  [--fields FIELD,...] [--format json] [--jq EXPRESSION] [--template TEMPLATE]
+  [--fields FIELD,...] [--format json|markdown|md] \
+  [--jq EXPRESSION] [--template TEMPLATE]
 ```
 
 | Option | Default | Description |
 | --- | --- | --- |
 | `--fields` | all fields | Fields to display |
-| `--format` | - | Output format: `json`. Table output is used when not specified |
+| `--format` | terminal table | `json`, `markdown` or `md` |
 | `-q`, `--jq` | - | Filter JSON output using a jq expression |
 | `--owner` | current repository owner | Select an organization by owner name |
 | `-R`, `--repo` | current repository | Select a repository |
@@ -588,10 +598,10 @@ not list standard hosted runner labels such as `ubuntu-latest`.
 
 ```bash
 gh runner-kit hosted list [--repo [HOST/]OWNER/REPO] [--owner OWNER] \
-  [--exclude-inherited] [--name-only] [--fields FIELD,...] [--format json] \
-  [--jq EXPRESSION] [--template TEMPLATE]
+  [--exclude-inherited] [--name-only] [--fields FIELD,...] \
+  [--format json|markdown|md] [--jq EXPRESSION] [--template TEMPLATE]
 gh runner-kit hosted list --enterprise [HOST/]ENTERPRISE \
-  [--name-only] [--fields FIELD,...] [--format json] \
+  [--name-only] [--fields FIELD,...] [--format json|markdown|md] \
   [--jq EXPRESSION] [--template TEMPLATE]
 ```
 
@@ -605,7 +615,7 @@ runner objects, regardless of `--fields`.
 | `--enterprise` | - | Select an enterprise using `[HOST/]ENTERPRISE`; exclusive with `--owner` and `--repo` |
 | `--exclude-inherited` | `false` | Do not list the pools of runner groups inherited from the enterprise; exclusive with `--enterprise` |
 | `--fields` | `ID,NAME,PLATFORM,STATUS,GROUP,MAXIMUM_RUNNERS,PUBLIC_IP_ENABLED` | Table columns: `GROUP`, `ID`, `MAXIMUM_RUNNERS`, `NAME`, `PLATFORM`, `PUBLIC_IP_ENABLED`, `STATUS` |
-| `--format` | - | Output format: `json`. Table output is used when not specified |
+| `--format` | terminal table | `json`, `markdown` or `md` |
 | `-q`, `--jq` | - | Filter JSON output using a jq expression |
 | `--name-only` | `false` | Print only the runner names |
 | `--owner` | current repository owner | Select an organization by owner name |
@@ -621,13 +631,13 @@ In JSON, `RunStartedAt` is the attempt start; `StartedAt` is the axis origin.
 ```bash
 gh runner-kit job timeline <RUN> [--repo [HOST/]OWNER/REPO] [--attempt N] \
   [--job PATTERN]... [--show-waiting=false] [--no-cache] [--refresh] [--input FILE] \
-  [--format json|mermaid|table]
+  [--format json|mermaid|table|markdown|md]
 ```
 
 | Option | Default | Description |
 | --- | --- | --- |
 | `--attempt` | latest attempt | Show this attempt instead of the latest one. Must agree with the attempt in a `<RUN>` URL |
-| `--format` | `table` | Output format: `json`, `mermaid` or `table` |
+| `--format` | `table` | `json`, `mermaid`, `table`, `markdown` or `md` |
 | `--input` | none | Read a metrics snapshot without API calls; `-` reads stdin; incompatible with `--no-cache` and `--refresh` |
 | `--job` | all jobs | Keep only the jobs whose name matches this pattern, repeatable and accepting a `*` wildcard |
 | `--no-cache` | `false` | Do not read or write the cached jobs of the run |
@@ -674,10 +684,10 @@ Organization-level runners are listed by default.
 gh runner-kit list [--repo [HOST/]OWNER/REPO | --owner OWNER] \
   [--type org|repo] [--exclude-inherited] [--status online|offline|active|idle] \
   [--name-only] [--fields FIELD,...] \
-  [--format json] [--jq EXPRESSION] [--template TEMPLATE]
+  [--format json|markdown|md] [--jq EXPRESSION] [--template TEMPLATE]
 gh runner-kit list --enterprise [HOST/]ENTERPRISE \
   [--status online|offline|active|idle] [--name-only] [--fields FIELD,...] \
-  [--format json] [--jq EXPRESSION] [--template TEMPLATE]
+  [--format json|markdown|md] [--jq EXPRESSION] [--template TEMPLATE]
 ```
 
 The enterprise slug is required when `--enterprise` is used; the host prefix is
@@ -690,7 +700,7 @@ runner management permission and cannot be combined with `--owner`, `--repo` or
 | `--enterprise` | - | Select an enterprise using `[HOST/]ENTERPRISE`; exclusive with `--owner`, `--repo` and `--type` |
 | `--exclude-inherited` | `false` | Do not list the runners of runner groups inherited from the enterprise; exclusive with `--enterprise` |
 | `--fields` | `ID,NAME,OS,STATUS,BUSY,CORDONED,LABELS` | Table columns to display |
-| `--format` | - | Output format: `json`. Table output is used when not specified |
+| `--format` | terminal table | `json`, `markdown` or `md` |
 | `-q`, `--jq` | - | Filter JSON output using a jq expression |
 | `--name-only` | `false` | Print only the runner names |
 | `--owner` | current repository owner | Select an organization by owner name |
@@ -725,7 +735,7 @@ Shared options:
 | `--days` | `7` | Aggregate over N days ending at `--until` (now by default). Mutually exclusive with `--since` |
 | `--event` | all events | Keep only the workflow runs triggered by this event |
 | `--exclude-repo` | - | Drop the repositories matching this pattern. Repeatable, accepts `*` wildcards, and matches `[HOST/]OWNER/REPO` or `OWNER/REPO` |
-| `--format` | - | Output format: `json`. Table output is used when not specified |
+| `--format` | terminal table | `json`, `markdown` or `md` |
 | `--include-repo` | - | Keep only the repositories matching this pattern. Repeatable, accepts `*` wildcards, and matches `[HOST/]OWNER/REPO` or `OWNER/REPO` |
 | `--input` | - | Read a snapshot `metrics collect` wrote instead of collecting from the API, `-` for stdin. Mutually exclusive with every collection flag |
 | `-q`, `--jq` | - | Filter JSON output using a jq expression |
@@ -819,7 +829,7 @@ extra API request.
 
 ```bash
 gh runner-kit metrics capacity [--repo [HOST/]OWNER/REPO | --owner OWNER] [--type org|repo] \
-  [--target-wait DURATION] [--target-utilization RATIO] [--days N | --since TIME] [--until TIME] [--all-repos] [--format json]
+  [--target-wait DURATION] [--target-utilization RATIO] [--days N | --since TIME] [--until TIME] [--all-repos] [--format json|markdown|md]
 ```
 
 | Option | Default | Description |
@@ -911,7 +921,7 @@ time bucket at a time.
 
 ```bash
 gh runner-kit metrics concurrency [--repo [HOST/]OWNER/REPO | --owner OWNER] [--type org|repo] \
-  [--bucket DURATION] [--time-zone IANA_ZONE] [--label LABEL]... [--days N | --since TIME] [--until TIME] [--all-repos] [--format json]
+  [--bucket DURATION] [--time-zone IANA_ZONE] [--label LABEL]... [--days N | --since TIME] [--until TIME] [--all-repos] [--format json|markdown|md]
 ```
 
 | Option | Default | Description |
@@ -956,7 +966,7 @@ execution. Job timestamps alone do not establish that a runner was occupied.
 
 ```bash
 gh runner-kit metrics cost [--repo [HOST/]OWNER/REPO | --owner OWNER] [--type org|repo] \
-  [--rate KEY=PRICE]... [--days N | --since TIME] [--until TIME] [--all-repos] [--max-runs N] [--format json]
+  [--rate KEY=PRICE]... [--days N | --since TIME] [--until TIME] [--all-repos] [--max-runs N] [--format json|markdown|md]
 ```
 
 | Option | Default | Description |
@@ -1030,13 +1040,13 @@ busy timeline of a single runner.
 gh runner-kit metrics jobs [--repo [HOST/]OWNER/REPO | --owner OWNER] [--type org|repo] \
   [--label LABEL]... [--runner PATTERN]... [--exclude-runner PATTERN]... \
   [--kind all|self-hosted|github-hosted] \
-  [--limit N] [--days N | --since TIME] [--until TIME] [--all-repos] [--format json|ndjson|table]
+  [--limit N] [--days N | --since TIME] [--until TIME] [--all-repos] [--format json|ndjson|table|markdown|md]
 ```
 
 | Option | Default | Description |
 | --- | --- | --- |
 | `--exclude-runner` | - | Drop the jobs that ran on this runner name, repeatable, combined with OR, accepting a `*` wildcard and winning over `--runner` |
-| `--format` | `json` | Output format: `json`, `ndjson` or `table` |
+| `--format` | `json` | `json`, `ndjson`, `table`, `markdown` or `md` |
 | `--kind` | `all` | Keep only the jobs of this runner kind |
 | `--label` | all label sets | Keep only the jobs requesting this label, repeatable and combined with AND |
 | `--limit` | `0` | Stop after this many rows, counted after the filters |
@@ -1080,7 +1090,7 @@ carry, one single label at a time. Use `metrics queue` instead when the whole
 
 ```bash
 gh runner-kit metrics label [--repo [HOST/]OWNER/REPO | --owner OWNER] [--type org|repo] \
-  [--include-unused] [--days N | --since TIME] [--until TIME] [--all-repos] [--max-runs N] [--format json]
+  [--include-unused] [--days N | --since TIME] [--until TIME] [--all-repos] [--max-runs N] [--format json|markdown|md]
 ```
 
 | Option | Default | Description |
@@ -1104,7 +1114,7 @@ each set waited for a runner.
 
 ```bash
 gh runner-kit metrics queue [--repo [HOST/]OWNER/REPO | --owner OWNER] [--type org|repo] \
-  [--days N | --since TIME] [--until TIME] [--all-repos] [--max-runs N] [--format json]
+  [--days N | --since TIME] [--until TIME] [--all-repos] [--max-runs N] [--format json|markdown|md]
 ```
 
 Table columns: `LABELS`, `KIND`, `JOBS`, `WAIT P50`, `WAIT P95`, `WAIT MAX`,
@@ -1125,7 +1135,7 @@ are a concern.
 ```bash
 gh runner-kit metrics report [--repo [HOST/]OWNER/REPO | --owner OWNER] [--type org|repo] \
   [--section SECTION]... [--bucket DURATION] [--time-zone IANA_ZONE] \
-  [--days N | --since TIME] [--until TIME] [--all-repos] [--format json]
+  [--days N | --since TIME] [--until TIME] [--all-repos] [--format json|markdown|md]
 ```
 
 | Option | Default | Description |
@@ -1140,9 +1150,10 @@ sections never need. `--group-by`, `--bucket`, `--time-zone`, `--label`,
 `--self-hosted-only`, `--include-unused`, `--target-wait`, `--target-utilization`
 and `--rate`
 configure their matching section the same way its own `metrics` command does;
-`--label` only narrows the `concurrency` section. Table output prints one
-`== SECTION ==` block per section followed by the shared footer; JSON output is
-a single object keyed by lowercase section name, so `payload.summary`,
+`--label` only narrows the `concurrency` section. Terminal output uses
+`== SECTION ==` headings and Markdown uses `## SECTION` headings; both
+include the shared footer. JSON output is a single object keyed by lowercase
+section name, so `payload.summary`,
 `payload.runner`, `payload.queue` etc. use the exact same field names as the
 equivalent standalone command's JSON output.
 
@@ -1158,7 +1169,7 @@ Aggregates the collected workflow activity by repository.
 gh runner-kit metrics repository [--repo [HOST/]OWNER/REPO | --owner OWNER] [--type org|repo] \
   [--days N | --since TIME] [--until TIME] [--all-repos] [--branch BRANCH] [--event EVENT] \
   [--workflow FILE] [--max-runs N] [--concurrency N] [--no-cache] [--refresh] \
-  [--format json]
+  [--format json|markdown|md]
 ```
 
 Table columns: `REPOSITORY`, `RUNS`, `JOBS`, `DECIDED`, `FAILED`, `FAIL`,
@@ -1176,7 +1187,7 @@ Breaks the fleet activity down per runner, per label set or per runner group.
 
 ```bash
 gh runner-kit metrics runner [--repo [HOST/]OWNER/REPO | --owner OWNER] [--type org|repo] \
-  [--group-by name|label|group] [--days N | --since TIME] [--until TIME] [--all-repos] [--format json]
+  [--group-by name|label|group] [--days N | --since TIME] [--until TIME] [--all-repos] [--format json|markdown|md]
 ```
 
 | Option | Default | Description |
@@ -1198,7 +1209,7 @@ Lists every workflow run returned by the collection, one row each.
 ```bash
 gh runner-kit metrics runs [--repo [HOST/]OWNER/REPO | --owner OWNER] [--type org|repo] \
   [--days N | --since TIME] [--until TIME] [--all-repos] [--no-cache] [--refresh] \
-  [--format json|ndjson|table]
+  [--format json|ndjson|table|markdown|md]
 ```
 
 The listing uses the same run collection as the other metrics commands. It does not
@@ -1206,9 +1217,10 @@ fetch per-run jobs or usage. Historical listings use the same one-hour cache:
 optional `--refresh` (default false) bypasses it, and optional `--no-cache`
 (default false) disables it. It exposes `CREATED`
 and `STARTED`, but does not treat `UPDATED` as an authoritative
-completion time because GitHub may update it after the run finished. Use
-`--format ndjson` for row-by-row consumption. Under `--all-repos`, `--max-runs`
-applies independently to each repository.
+completion time because GitHub may update it after the run finished. Output
+defaults to `json`. Use `--format ndjson` for row-by-row consumption, or
+`--format table` or `--format markdown` for a table with a coverage footer.
+Under `--all-repos`, `--max-runs` applies independently to each repository.
 
 ### metrics snapshot
 
@@ -1247,13 +1259,13 @@ gh runner-kit metrics steps [--repo [HOST/]OWNER/REPO | --owner OWNER] [--type o
   [--job PATTERN]... [--step PATTERN]... [--merge-matrix] \
   [--label LABEL]... [--runner PATTERN]... [--exclude-runner PATTERN]... \
   [--kind all|self-hosted|github-hosted] [--limit N] \
-  [--days N | --since TIME] [--until TIME] [--all-repos] [--format json|ndjson|table]
+  [--days N | --since TIME] [--until TIME] [--all-repos] [--format json|ndjson|table|markdown|md]
 ```
 
 | Option | Default | Description |
 | --- | --- | --- |
 | `--exclude-runner` | - | Drop the jobs that ran on this runner name, repeatable, accepting a `*` wildcard and winning over `--runner` |
-| `--format` | `table` | Output format: `json`, `ndjson` or `table` |
+| `--format` | `table` | `json`, `ndjson`, `table`, `markdown` or `md` |
 | `--job` | all jobs | Keep only the jobs whose name matches this pattern, repeatable and accepting a `*` wildcard |
 | `--kind` | `all` | Keep only the jobs of this runner kind |
 | `--label` | all label sets | Keep only the jobs requesting this label, repeatable and combined with AND |
@@ -1285,7 +1297,8 @@ The collection warnings and the number of repositories that reached
 `--max-runs` (`truncated_repos=N`) go to stderr with these formats.
 
 `--merge-matrix` folds `test (ubuntu, 1.22)` and `test (macos, 1.22)` into
-`test [x2]`, only when another job of the same workflow shares the prefix.
+`test [x2]` in the terminal and Markdown tables, only when another job of the
+same workflow shares the prefix.
 
 The steps come from the same collection and job cache as the other `metrics`
 subcommands, so this issues **no extra API request** after one of them over the
@@ -1299,7 +1312,7 @@ Summarizes how the fleet behaved over the window.
 
 ```bash
 gh runner-kit metrics summary [--repo [HOST/]OWNER/REPO | --owner OWNER] [--type org|repo] \
-  [--days N | --since TIME] [--until TIME] [--all-repos] [--max-runs N] [--format json]
+  [--days N | --since TIME] [--until TIME] [--all-repos] [--max-runs N] [--format json|markdown|md]
 ```
 
 Reported metrics: `RUNNERS`, `ONLINE`, `BUSY`, `CORDONED`, `RUNS`, `JOBS`,
@@ -1312,7 +1325,7 @@ Breaks the collected jobs down per workflow.
 
 ```bash
 gh runner-kit metrics workflow [--repo [HOST/]OWNER/REPO | --owner OWNER] [--type org|repo] \
-  [--self-hosted-only] [--days N | --since TIME] [--until TIME] [--all-repos] [--format json]
+  [--self-hosted-only] [--days N | --since TIME] [--until TIME] [--all-repos] [--format json|markdown|md]
 ```
 
 | Option | Default | Description |

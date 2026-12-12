@@ -50,7 +50,7 @@ Keep --max-runs in mind; --input uses captured inventory without new API request
 			rows, warnings := metricspkg.BuildCostStats(data, priceList)
 			data.Warnings = append(data.Warnings, warnings...)
 
-			r := render.NewRenderer(flags.Exporter)
+			r := render.NewRenderer(flags.Output)
 			if err := kitutil.RenderMetricsCost(r, rows); err != nil {
 				return err
 			}

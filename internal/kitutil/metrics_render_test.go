@@ -12,7 +12,7 @@ import (
 
 func TestRenderMetricsCostShowsMeasuredBillableDurations(t *testing.T) {
 	streams, _, stdout, _ := iostreams.Test()
-	r := render.NewRenderer(nil)
+	r := render.NewRenderer(render.RendererOptions{})
 	r.IO = streams
 
 	rows := []metrics.CostRow{
